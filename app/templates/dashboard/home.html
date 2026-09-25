@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>My Fields</h1>
+
+<div class="field-grid">
+  {% for field in fields %}
+    <a href="{{ url_for('dashboard.field_detail', field_id=field.id) }}" class="field-card">
+      <h3>{{ field.name }}</h3>
+      <p>Crop: {{ field.crop_type }}</p>
+    </a>
+  {% else %}
+    <p>You haven't added any fields yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ field.name }}</h1>
+<p>Crop type: {{ field.crop_type }}</p>
+
+<h2>Soil Analysis History</h2>
+{% for soil in field.soil_analyses %}
+  <div class="soil-row">
+    <p>Nitrogen: {{ soil.nitrogen }}</p>
+    <p>Phosphorus: {{ soil.phosphorus }}</p>
+    <p>Potassium: {{ soil.potassium }}</p>
+  </div>
+{% else %}
+  <p>No soil data recorded yet for this field.</p>
+{% endfor %}
+
+<a href="{{ url_for('dashboard.home') }}">← Back to all fields</a>
+{% endblock %}

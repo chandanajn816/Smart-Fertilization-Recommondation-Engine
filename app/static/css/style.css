@@ -1,0 +1,318 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f8f3;
+    color: #263326;
+}
+
+nav {
+    background: #2e7d32;
+    padding: 16px 30px;
+    display: flex;
+    gap: 25px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+main {
+    min-height: calc(100vh - 55px);
+}
+
+.login-container {
+    min-height: calc(100vh - 55px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px;
+}
+
+.login-box {
+    width: 420px;
+    background: white;
+    padding: 35px;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+}
+
+.language-section {
+    position: absolute;
+    top: 80px;
+    right: 30px;
+}
+
+.language-section label {
+    margin-right: 8px;
+    font-weight: bold;
+}
+
+.language-section select {
+    padding: 8px;
+    border: 1px solid #aaa;
+    border-radius: 6px;
+}
+
+.login-box h1 {
+    text-align: center;
+    color: #2e7d32;
+    margin-bottom: 10px;
+}
+
+#loginSubtitle {
+    color: #666;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: bold;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+#loginButton {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 7px;
+    background: #2e7d32;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.signup-text {
+    margin-top: 22px;
+    text-align: center;
+}
+
+.signup-text a {
+    color: #2e7d32;
+    font-weight: bold;
+}
+/* ================================
+   CROP SELECTION PAGE
+================================ */
+
+.crop-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 25px;
+}
+
+.crop-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.crop-header h1 {
+    color: #2e7d32;
+    font-size: 34px;
+    margin-bottom: 10px;
+}
+
+.crop-header p {
+    color: #666;
+    font-size: 16px;
+}
+
+.crop-language {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 10px;
+}
+
+.crop-language label {
+    font-weight: bold;
+}
+
+.crop-language select {
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid #bbb;
+}
+
+.crop-search {
+    margin-bottom: 25px;
+}
+
+.crop-search input {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+.crop-search input:focus {
+    outline: none;
+    border-color: #2e7d32;
+}
+
+.crop-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+.crop-card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    font-weight: bold;
+    cursor: pointer;
+    border: 2px solid transparent;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+    transition: 0.2s;
+}
+
+.crop-card:hover {
+    border-color: #2e7d32;
+    transform: translateY(-2px);
+}
+
+.selected-crop {
+    margin-top: 30px;
+    background: #e8f5e9;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.selected-crop h2 {
+    color: #2e7d32;
+    margin-bottom: 8px;
+}
+
+.selected-crop p {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.camera-section {
+    margin-top: 30px;
+    padding: 30px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    text-align: center;
+}
+
+.camera-section h2 {
+    color: #2e7d32;
+    margin-bottom: 10px;
+}
+
+.camera-section p {
+    color: #666;
+    margin-bottom: 20px;
+}
+
+.camera-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.camera-button,
+.upload-button {
+    display: inline-block;
+    padding: 12px 22px;
+    border-radius: 7px;
+    border: none;
+    background: #2e7d32;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.camera-button:hover,
+.upload-button:hover {
+    background: #256628;
+}
+
+.camera-container {
+    margin-top: 25px;
+}
+
+.camera-container video {
+    width: 100%;
+    max-width: 600px;
+    border-radius: 10px;
+    background: black;
+}
+
+.camera-controls {
+    margin-top: 15px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.camera-controls button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    background: #2e7d32;
+    color: white;
+    cursor: pointer;
+}
+
+.image-preview {
+    margin-top: 25px;
+}
+
+.image-preview img {
+    max-width: 500px;
+    width: 100%;
+    border-radius: 10px;
+}
+
+
+/* Responsive */
+
+@media (max-width: 800px) {
+
+    .crop-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+
+@media (max-width: 500px) {
+
+    .crop-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .crop-page {
+        padding: 25px 15px;
+    }
+
+}
