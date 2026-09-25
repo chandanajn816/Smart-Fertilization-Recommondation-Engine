@@ -5,40 +5,48 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Smart Fertilization Engine</title>
+    <title>Smart Fertilizer Recommendation Engine</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
 <body>
 
     <!-- Navigation -->
-    {% if current_user.is_authenticated %}
+    <nav class="main-nav">
+        <div class="nav-brand">
+            <a href="{{ url_for('dashboard.home') if current_user.is_authenticated else url_for('auth.login') }}">
+                🌱 Smart Fertilizer Engine
+            </a>
+        </div>
 
-    <nav>
-        <a href="{{ url_for('dashboard.home') }}">Dashboard</a>
-        <a href="{{ url_for('auth.logout') }}">Logout</a>
+        <div class="nav-links">
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('dashboard.home') }}">Dashboard</a>
+                <a href="{{ url_for('fields.add_field') }}">+ Add Field</a>
+                <span class="user-greeting">👤 {{ current_user.name }}</span>
+                <a href="{{ url_for('auth.logout') }}" class="nav-logout">Logout</a>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}">Login</a>
+                <a href="{{ url_for('auth.signup') }}">Register</a>
+            {% endif %}
+        </div>
     </nav>
 
-    {% endif %}
-
-
-    <main>
+    <main class="container">
 
         <!-- Flash Messages -->
         {% with messages = get_flashed_messages(with_categories=true) %}
-
-            {% for category, message in messages %}
-
-                <p class="flash flash-{{ category }}">
-                    {{ message }}
-                </p>
-
-            {% endfor %}
-
+            {% if messages %}
+                <div class="flash-container">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
         {% endwith %}
-
 
         <!-- Page Content -->
         {% block content %}{% endblock %}

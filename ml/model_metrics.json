@@ -1,0 +1,212 @@
+{
+  "selected_model": "Random Forest",
+  "dataset_rows": 99,
+  "features": [
+    "Temparature",
+    "Humidity",
+    "Moisture",
+    "Nitrogen",
+    "Potassium",
+    "Phosphorous",
+    "Soil Type",
+    "Crop Type"
+  ],
+  "target": "Fertilizer Name",
+  "models_evaluated": {
+    "Decision Tree (Baseline)": {
+      "cv_accuracy_mean": 0.9625,
+      "cv_accuracy_std": 0.05,
+      "test_accuracy": 0.95,
+      "test_precision": 0.975,
+      "test_recall": 0.95,
+      "test_f1_score": 0.9533,
+      "classification_report": {
+        "10-26-26": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 1.0
+        },
+        "14-35-14": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.8,
+          "support": 3.0
+        },
+        "17-17-17": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1-score": 0.6666666666666666,
+          "support": 1.0
+        },
+        "20-20": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "28-28": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "DAP": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 4.0
+        },
+        "Urea": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 5.0
+        },
+        "accuracy": 0.95,
+        "macro avg": {
+          "precision": 0.9285714285714286,
+          "recall": 0.9523809523809523,
+          "f1-score": 0.9238095238095239,
+          "support": 20.0
+        },
+        "weighted avg": {
+          "precision": 0.975,
+          "recall": 0.95,
+          "f1-score": 0.9533333333333334,
+          "support": 20.0
+        }
+      }
+    },
+    "Random Forest": {
+      "cv_accuracy_mean": 0.925,
+      "cv_accuracy_std": 0.0919,
+      "test_accuracy": 1.0,
+      "test_precision": 1.0,
+      "test_recall": 1.0,
+      "test_f1_score": 1.0,
+      "classification_report": {
+        "10-26-26": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 1.0
+        },
+        "14-35-14": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "17-17-17": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 1.0
+        },
+        "20-20": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "28-28": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "DAP": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 4.0
+        },
+        "Urea": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 5.0
+        },
+        "accuracy": 1.0,
+        "macro avg": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 20.0
+        },
+        "weighted avg": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 20.0
+        }
+      }
+    },
+    "Gradient Boosting": {
+      "cv_accuracy_mean": 0.9358,
+      "cv_accuracy_std": 0.0578,
+      "test_accuracy": 0.95,
+      "test_precision": 0.9583,
+      "test_recall": 0.95,
+      "test_f1_score": 0.9473,
+      "classification_report": {
+        "10-26-26": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 1.0
+        },
+        "14-35-14": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.8,
+          "support": 3.0
+        },
+        "17-17-17": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 1.0
+        },
+        "20-20": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "28-28": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "DAP": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 4.0
+        },
+        "Urea": {
+          "precision": 0.8333333333333334,
+          "recall": 1.0,
+          "f1-score": 0.9090909090909091,
+          "support": 5.0
+        },
+        "accuracy": 0.95,
+        "macro avg": {
+          "precision": 0.9761904761904762,
+          "recall": 0.9523809523809523,
+          "f1-score": 0.9584415584415584,
+          "support": 20.0
+        },
+        "weighted avg": {
+          "precision": 0.9583333333333334,
+          "recall": 0.95,
+          "f1-score": 0.9472727272727273,
+          "support": 20.0
+        }
+      }
+    }
+  }
+}

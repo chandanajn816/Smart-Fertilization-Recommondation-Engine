@@ -2,20 +2,78 @@
 
 {% block content %}
 
-<h1>Add New Field</h1>
+<div class="form-container">
+    <div class="form-card">
+        <div class="card-header">
+            <h2>Add New Agricultural Field</h2>
+            <p class="subtitle">Register a field to start monitoring soil health and getting fertilizer predictions.</p>
+        </div>
 
-<form method="POST">
+        <form method="POST" action="{{ url_for('fields.add_field') }}">
+            <!-- Field Name -->
+            <div class="form-group">
+                <label for="name">Field Name <span class="required">*</span></label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value="{{ name if name else '' }}"
+                    placeholder="e.g., North Meadow, Block A, Riverside Plot"
+                    required
+                >
+                <small class="helper-text">A memorable name to identify your plot.</small>
+            </div>
 
-    <label for="name">Field Name</label>
-    <input type="text" id="name" name="name" required>
+            <!-- Location -->
+            <div class="form-group">
+                <label for="location">Location / Region <span class="required">*</span></label>
+                <input
+                    type="text"
+                    id="location"
+                    name="location"
+                    value="{{ location if location else '' }}"
+                    placeholder="e.g., Mysore District, Sector 4, Karnataka"
+                    required
+                >
+                <small class="helper-text">City, district, or geographic coordinates.</small>
+            </div>
 
-    <label for="crop_type">Crop Type</label>
-    <input type="text" id="crop_type" name="crop_type" required>
+            <!-- Area -->
+            <div class="form-group">
+                <label for="area">Field Area (in acres) <span class="required">*</span></label>
+                <input
+                    type="number"
+                    id="area"
+                    name="area"
+                    value="{{ area if area else '1.0' }}"
+                    step="0.01"
+                    min="0.01"
+                    placeholder="e.g., 2.5"
+                    required
+                >
+                <small class="helper-text">Total cultivable land area in acres.</small>
+            </div>
 
-    <button type="submit">Add Field</button>
+            <!-- Crop Name -->
+            <div class="form-group">
+                <label for="crop_type">Target Crop <span class="required">*</span></label>
+                <input
+                    type="text"
+                    id="crop_type"
+                    name="crop_type"
+                    value="{{ crop_type if crop_type else '' }}"
+                    placeholder="e.g., Maize, Wheat, Paddy, Cotton, Sugarcane, Pulses"
+                    required
+                >
+                <small class="helper-text">You can also update this later using our Pl@ntNet AI camera identification.</small>
+            </div>
 
-</form>
-
-<a href="{{ url_for('dashboard.home') }}">← Back to Dashboard</a>
+            <div class="form-buttons">
+                <button type="submit" class="btn btn-primary">Create Field</button>
+                <a href="{{ url_for('dashboard.home') }}" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
 
 {% endblock %}
