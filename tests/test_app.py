@@ -7,8 +7,9 @@ from app.services.prediction_service import PredictionService
 
 
 @pytest.fixture
-def app():
-    # Use in-memory SQLite for testing to ensure clean isolation
+def app(monkeypatch):
+    # Use in-memory SQLite for testing BEFORE create_app() initializes SQLAlchemy
+    monkeypatch.setenv("DATABASE_URL", "sqlite:///:memory:")
     app = create_app()
     app.config.update({
         "TESTING": True,

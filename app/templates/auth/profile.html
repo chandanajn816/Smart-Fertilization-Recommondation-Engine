@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="field-detail-container">
+    <div class="breadcrumb">
+        <a href="{{ url_for('dashboard.home') }}">← {{ t.get('back_to_dashboard', 'Back to Dashboard') }}</a>
+    </div>
+
+    <div class="form-container">
+        <div class="form-card wide-card">
+            <div class="card-header">
+                <h2>👤 {{ t.get('profile_title', 'Farmer Profile') }}</h2>
+                <p class="subtitle">{{ t.get('profile_subtitle', 'Manage your account details and preferred language.') }}</p>
+            </div>
+
+            <div class="two-column-grid">
+                <div class="info-card" style="box-shadow:none; border:1px solid #e2ece0;">
+                    <h3>{{ current_user.name }}</h3>
+                    <table class="params-table">
+                        <tr>
+                            <td><strong>{{ t.get('email', 'Email Address') }}:</strong></td>
+                            <td>{{ current_user.email }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>{{ t.get('member_since', 'Member Since') }}:</strong></td>
+                            <td>{{ current_user.created_at.strftime('%Y-%m-%d') if current_user.created_at else '-' }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>{{ t.get('preferred_language', 'Preferred Language') }}:</strong></td>
+                            <td>
+                                <select
+                                    class="form-select"
+                                    style="max-width:180px; padding:6px 10px;"
+                                    onchange="changeLanguage(this.value)"
+                                >
+                                    {% for code, name in supported_languages.items() %}
+                                        <option value="{{ code }}" {% if current_language == code %}selected{% endif %}>
+                                            {{ name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="info-card" style="box-shadow:none; border:1px solid #e2ece0;">
+                    <h3>📊 {{ t.get('overview', 'Overview') if t.get('overview') else t.get('dashboard', 'Dashboard') }}</h3>
+                    <table class="params-table">
+                        <tr>
+                            <td><strong>{{ t.get('total_fields', 'Total Fields') }}:</strong></td>
+                            <td><span class="badge-crop">{{ total_fields }}</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>{{ t.get('total_soil_tests', 'Soil Analyses') }}:</strong></td>
+                            <td><span class="badge-fertilizer">{{ soil_count }}</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>{{ t.get('total_plant_ids', 'Plant Identifications') }}:</strong></td>
+                            <td><span class="badge-confidence">{{ plant_count }}</span></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bottom-actions mt-4">
+                <a href="{{ url_for('dashboard.home') }}" class="btn btn-primary">
+                    🌾 {{ t.get('back_to_dashboard', 'Back to Dashboard') }}
+                </a>
+                <a href="{{ url_for('plant_id.identify') }}" class="btn btn-secondary">
+                    🌿 {{ t.get('plant_identification', 'Plant Identification') }}
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

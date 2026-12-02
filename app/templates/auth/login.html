@@ -4,238 +4,67 @@
 
 <div class="login-container">
 
-    <!-- Language Selection -->
-    <div class="language-section">
-        <label for="language" id="languageLabel">Language</label>
-
-        <select id="language" onchange="changeLanguage()">
-            <option value="en">English</option>
-            <option value="hi">हिन्दी</option>
-            <option value="kn">ಕನ್ನಡ</option>
-        </select>
-    </div>
-
-
-    <!-- Login Box -->
     <div class="login-box">
 
-        <h1 id="loginTitle">Login</h1>
+        <h1 id="loginTitle">{{ t.get('login_title', 'Login') }}</h1>
 
         <p id="loginSubtitle">
-            Login to access Smart Fertilization Engine
+            {{ t.get('login_subtitle', 'Login to access Smart Fertilization Engine') }}
         </p>
 
-
-        <form method="POST">
+        <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next')) if request.args.get('next') else url_for('auth.login') }}">
 
             <!-- Email -->
             <div class="form-group">
-
                 <label for="email" id="emailLabel">
-                    Email Address
+                    {{ t.get('email', 'Email Address') }}
                 </label>
 
                 <input
                     type="email"
                     id="email"
                     name="email"
-                    placeholder="Enter your email"
+                    value="{{ email if email else '' }}"
+                    placeholder="{{ t.get('enter_email', 'Enter your email') }}"
                     required
                 >
-
             </div>
-
 
             <!-- Password -->
             <div class="form-group">
-
                 <label for="password" id="passwordLabel">
-                    Password
+                    {{ t.get('password', 'Password') }}
                 </label>
 
                 <input
                     type="password"
                     id="password"
                     name="password"
-                    placeholder="Enter your password"
+                    placeholder="{{ t.get('enter_password', 'Enter your password') }}"
                     required
                 >
-
             </div>
-
 
             <!-- Login Button -->
             <button type="submit" id="loginButton">
-                Login
+                {{ t.get('login_button', 'Login') }}
             </button>
 
         </form>
 
-
         <!-- Signup -->
         <p class="signup-text">
-
             <span id="noAccount">
-                Don't have an account?
+                {{ t.get('no_account', "Don't have an account?") }}
             </span>
 
             <a href="{{ url_for('auth.signup') }}" id="signupLink">
-                Create Account
+                {{ t.get('create_account', 'Create Account') }}
             </a>
-
         </p>
 
     </div>
 
 </div>
-
-
-<script>
-
-const translations = {
-
-    en: {
-
-        language: "Language",
-
-        login: "Login",
-
-        subtitle:
-            "Login to access Smart Fertilization Engine",
-
-        email:
-            "Email Address",
-
-        emailPlaceholder:
-            "Enter your email",
-
-        password:
-            "Password",
-
-        passwordPlaceholder:
-            "Enter your password",
-
-        loginButton:
-            "Login",
-
-        noAccount:
-            "Don't have an account?",
-
-        signup:
-            "Create Account"
-
-    },
-
-
-    hi: {
-
-        language: "भाषा",
-
-        login: "लॉगिन",
-
-        subtitle:
-            "स्मार्ट फर्टिलाइजेशन इंजन का उपयोग करने के लिए लॉगिन करें",
-
-        email:
-            "ईमेल पता",
-
-        emailPlaceholder:
-            "अपना ईमेल दर्ज करें",
-
-        password:
-            "पासवर्ड",
-
-        passwordPlaceholder:
-            "अपना पासवर्ड दर्ज करें",
-
-        loginButton:
-            "लॉगिन",
-
-        noAccount:
-            "क्या आपका खाता नहीं है?",
-
-        signup:
-            "खाता बनाएं"
-
-    },
-
-
-    kn: {
-
-        language: "ಭಾಷೆ",
-
-        login: "ಲಾಗಿನ್",
-
-        subtitle:
-            "ಸ್ಮಾರ್ಟ್ ಫರ್ಟಿಲೈಸೇಶನ್ ಎಂಜಿನ್ ಬಳಸಲು ಲಾಗಿನ್ ಮಾಡಿ",
-
-        email:
-            "ಇಮೇಲ್ ವಿಳಾಸ",
-
-        emailPlaceholder:
-            "ನಿಮ್ಮ ಇಮೇಲ್ ನಮೂದಿಸಿ",
-
-        password:
-            "ಪಾಸ್‌ವರ್ಡ್",
-
-        passwordPlaceholder:
-            "ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ",
-
-        loginButton:
-            "ಲಾಗಿನ್",
-
-        noAccount:
-            "ಖಾತೆ ಇಲ್ಲವೇ?",
-
-        signup:
-            "ಖಾತೆ ರಚಿಸಿ"
-
-    }
-
-};
-
-
-function changeLanguage() {
-
-    const language =
-        document.getElementById("language").value;
-
-    const text =
-        translations[language];
-
-
-    document.getElementById("languageLabel").textContent =
-        text.language;
-
-    document.getElementById("loginTitle").textContent =
-        text.login;
-
-    document.getElementById("loginSubtitle").textContent =
-        text.subtitle;
-
-    document.getElementById("emailLabel").textContent =
-        text.email;
-
-    document.getElementById("email").placeholder =
-        text.emailPlaceholder;
-
-    document.getElementById("passwordLabel").textContent =
-        text.password;
-
-    document.getElementById("password").placeholder =
-        text.passwordPlaceholder;
-
-    document.getElementById("loginButton").textContent =
-        text.loginButton;
-
-    document.getElementById("noAccount").textContent =
-        text.noAccount;
-
-    document.getElementById("signupLink").textContent =
-        text.signup;
-
-}
-
-</script>
 
 {% endblock %}

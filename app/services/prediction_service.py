@@ -112,12 +112,16 @@ class PredictionService:
         return CROP_SYNONYMS.get(normalized, crop_name.strip().capitalize())
 
     @classmethod
-    def evaluate_ph(cls, ph):
+    def evaluate_ph(cls, ph, lang="en"):
+        from app.translations import PH_TRANSLATIONS
+
+        lang_map = PH_TRANSLATIONS.get(lang, {})
         if ph < 5.5:
             return {
-                "status": "Acidic (Low pH)",
+                "status": lang_map.get("acidic_status", "Acidic (Low pH)"),
                 "color": "danger",
-                "notes": (
+                "notes": lang_map.get(
+                    "acidic_notes",
                     "Soil pH is low (strongly acidic). Phosphorus and potassium availability "
                     "may be restricted. Consider applying agricultural lime (calcium carbonate) "
                     "or dolomite to raise soil pH."
@@ -125,18 +129,20 @@ class PredictionService:
             }
         elif 5.5 <= ph <= 7.5:
             return {
-                "status": "Optimal (Neutral to Slightly Acidic)",
+                "status": lang_map.get("optimal_status", "Optimal (Neutral to Slightly Acidic)"),
                 "color": "success",
-                "notes": (
+                "notes": lang_map.get(
+                    "optimal_notes",
                     "Soil pH is in the optimal range (5.5 - 7.5) for nutrient uptake. Most primary "
                     "and secondary nutrients are readily available for the plant."
                 )
             }
         else:
             return {
-                "status": "Alkaline (High pH)",
+                "status": lang_map.get("alkaline_status", "Alkaline (High pH)"),
                 "color": "warning",
-                "notes": (
+                "notes": lang_map.get(
+                    "alkaline_notes",
                     "Soil pH is high (alkaline). Micronutrient availability (iron, zinc, manganese) "
                     "may be reduced. Consider incorporating organic manure, compost, or gypsum to "
                     "buffer pH levels."
@@ -145,11 +151,14 @@ class PredictionService:
 
     @classmethod
     def predict_fertilizer(cls, nitrogen, phosphorus, potassium, temperature,
-                           humidity, moisture, soil_type="Loamy", crop_type="Maize", ph=6.5):
+                           humidity, moisture, soil_type="Loamy", crop_type="Maize", ph=6.5, lang=None):
         """
         Runs the trained machine learning pipeline to recommend the optimal fertilizer.
         """
         try:
+            from app.translations import FERTILIZER_INFO_TRANSLATIONS, get_current_language
+
+            active_lang = lang or get_current_language()
             artifact = cls.load_model()
             pipeline = artifact["pipeline"]
 
@@ -181,15 +190,19 @@ class PredictionService:
                     probabilities[cls_name] = round(float(prob) * 100, 2)
                 confidence = float(np.max(probs))
 
-            # Retrieve fertilizer knowledge info
-            info = FERTILIZER_DATABASE.get(predicted_class, {
+            # Retrieve fertilizer knowledge info and localize if needed
+            base_info = FERTILIZER_INFO_TRANSLATIONS.get(active_lang, {}).get(predicted_class)
+            english_info = FERTILIZER_DATABASE.get(predicted_class, {
                 "npk_ratio": "Standard",
                 "primary_nutrient": "Targeted Nutrients",
                 "best_for": "Nutrient replenishment based on current soil parameters.",
                 "application_tips": "Follow manufacturer guidelines and local agricultural extension advice."
             })
+            info = dict(english_info)
+            if base_info:
+                info.update(base_info)
 
-            ph_info = cls.evaluate_ph(float(ph))
+            ph_info = cls.evaluate_ph(float(ph), lang=active_lang)
 
             return {
                 "success": True,

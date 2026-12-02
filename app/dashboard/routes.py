@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, redirect, url_for, flash
 from flask_login import login_required, current_user
 from app.models import Field
+from app.translations import tr
 
 dashboard_bp = Blueprint("dashboard", __name__)
 
@@ -22,7 +23,7 @@ def field_detail(field_id):
 
     # Prevent cross-user access
     if field.user_id != current_user.id:
-        flash("You do not have permission to view this field.", "error")
+        flash(tr("no_permission_view_field"), "error")
         return redirect(url_for("dashboard.home"))
 
     latest_soil = field.soil_analyses[0] if field.soil_analyses else None

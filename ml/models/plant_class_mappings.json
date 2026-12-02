@@ -1,0 +1,221 @@
+{
+  "architecture": "mobilenet_v2",
+  "img_size": 224,
+  "num_classes": 35,
+  "idx_to_class": {
+    "0": "Apple",
+    "1": "Banana",
+    "2": "Beetroot",
+    "3": "Bell Pepper",
+    "4": "Cabbage",
+    "5": "Carrot",
+    "6": "Cauliflower",
+    "7": "Chilli Pepper",
+    "8": "Cotton",
+    "9": "Cucumber",
+    "10": "Eggplant",
+    "11": "Finger Millet",
+    "12": "Garlic",
+    "13": "Ginger",
+    "14": "Grapes",
+    "15": "Kiwi",
+    "16": "Lemon",
+    "17": "Maize",
+    "18": "Mango",
+    "19": "Onion",
+    "20": "Orange",
+    "21": "Pear",
+    "22": "Peas",
+    "23": "Pigeon Pea",
+    "24": "Pineapple",
+    "25": "Pomegranate",
+    "26": "Potato",
+    "27": "Radish",
+    "28": "Soybean",
+    "29": "Spinach",
+    "30": "Strawberry",
+    "31": "Sugarcane",
+    "32": "Tomato",
+    "33": "Turmeric",
+    "34": "Watermelon"
+  },
+  "class_to_idx": {
+    "Apple": 0,
+    "Banana": 1,
+    "Beetroot": 2,
+    "Bell Pepper": 3,
+    "Cabbage": 4,
+    "Carrot": 5,
+    "Cauliflower": 6,
+    "Chilli Pepper": 7,
+    "Cotton": 8,
+    "Cucumber": 9,
+    "Eggplant": 10,
+    "Finger Millet": 11,
+    "Garlic": 12,
+    "Ginger": 13,
+    "Grapes": 14,
+    "Kiwi": 15,
+    "Lemon": 16,
+    "Maize": 17,
+    "Mango": 18,
+    "Onion": 19,
+    "Orange": 20,
+    "Pear": 21,
+    "Peas": 22,
+    "Pigeon Pea": 23,
+    "Pineapple": 24,
+    "Pomegranate": 25,
+    "Potato": 26,
+    "Radish": 27,
+    "Soybean": 28,
+    "Spinach": 29,
+    "Strawberry": 30,
+    "Sugarcane": 31,
+    "Tomato": 32,
+    "Turmeric": 33,
+    "Watermelon": 34
+  },
+  "class_metadata": {
+    "Apple": {
+      "category": "Fruit",
+      "scientific_name": "Malus domestica"
+    },
+    "Banana": {
+      "category": "Fruit",
+      "scientific_name": "Musa acuminata"
+    },
+    "Beetroot": {
+      "category": "Vegetable",
+      "scientific_name": "Beta vulgaris"
+    },
+    "Bell Pepper": {
+      "category": "Vegetable",
+      "scientific_name": "Capsicum annuum"
+    },
+    "Cabbage": {
+      "category": "Vegetable",
+      "scientific_name": "Brassica oleracea var. capitata"
+    },
+    "Carrot": {
+      "category": "Vegetable",
+      "scientific_name": "Daucus carota"
+    },
+    "Cauliflower": {
+      "category": "Vegetable",
+      "scientific_name": "Brassica oleracea var. botrytis"
+    },
+    "Chilli Pepper": {
+      "category": "Vegetable",
+      "scientific_name": "Capsicum frutescens"
+    },
+    "Cotton": {
+      "category": "Agricultural Crop",
+      "scientific_name": "Gossypium hirsutum"
+    },
+    "Cucumber": {
+      "category": "Vegetable",
+      "scientific_name": "Cucumis sativus"
+    },
+    "Eggplant": {
+      "category": "Vegetable",
+      "scientific_name": "Solanum melongena"
+    },
+    "Finger Millet": {
+      "category": "Agricultural Crop",
+      "scientific_name": "Eleusine coracana"
+    },
+    "Garlic": {
+      "category": "Vegetable",
+      "scientific_name": "Allium sativum"
+    },
+    "Ginger": {
+      "category": "Vegetable",
+      "scientific_name": "Zingiber officinale"
+    },
+    "Grapes": {
+      "category": "Fruit",
+      "scientific_name": "Vitis vinifera"
+    },
+    "Kiwi": {
+      "category": "Fruit",
+      "scientific_name": "Actinidia deliciosa"
+    },
+    "Lemon": {
+      "category": "Fruit",
+      "scientific_name": "Citrus limon"
+    },
+    "Maize": {
+      "category": "Agricultural Crop",
+      "scientific_name": "Zea mays"
+    },
+    "Mango": {
+      "category": "Fruit",
+      "scientific_name": "Mangifera indica"
+    },
+    "Onion": {
+      "category": "Vegetable",
+      "scientific_name": "Allium cepa"
+    },
+    "Orange": {
+      "category": "Fruit",
+      "scientific_name": "Citrus sinensis"
+    },
+    "Pear": {
+      "category": "Fruit",
+      "scientific_name": "Pyrus communis"
+    },
+    "Peas": {
+      "category": "Agricultural Crop",
+      "scientific_name": "Pisum sativum"
+    },
+    "Pigeon Pea": {
+      "category": "Agricultural Crop",
+      "scientific_name": "Cajanus cajan"
+    },
+    "Pineapple": {
+      "category": "Fruit",
+      "scientific_name": "Ananas comosus"
+    },
+    "Pomegranate": {
+      "category": "Fruit",
+      "scientific_name": "Punica granatum"
+    },
+    "Potato": {
+      "category": "Vegetable",
+      "scientific_name": "Solanum tuberosum"
+    },
+    "Radish": {
+      "category": "Vegetable",
+      "scientific_name": "Raphanus sativus"
+    },
+    "Soybean": {
+      "category": "Agricultural Crop",
+      "scientific_name": "Glycine max"
+    },
+    "Spinach": {
+      "category": "Vegetable",
+      "scientific_name": "Spinacia oleracea"
+    },
+    "Strawberry": {
+      "category": "Fruit",
+      "scientific_name": "Fragaria x ananassa"
+    },
+    "Sugarcane": {
+      "category": "Agricultural Crop",
+      "scientific_name": "Saccharum officinarum"
+    },
+    "Tomato": {
+      "category": "Vegetable",
+      "scientific_name": "Solanum lycopersicum"
+    },
+    "Turmeric": {
+      "category": "Agricultural Crop",
+      "scientific_name": "Curcuma longa"
+    },
+    "Watermelon": {
+      "category": "Fruit",
+      "scientific_name": "Citrullus lanatus"
+    }
+  }
+}

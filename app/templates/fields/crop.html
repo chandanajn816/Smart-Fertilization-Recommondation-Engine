@@ -5,94 +5,54 @@
 <div class="crop-page">
 
     <div class="crop-header">
-
-        <h1 id="cropTitle">Select Your Crop</h1>
-
+        <h1 id="cropTitle">{{ t.get('select_your_crop', 'Select Your Crop') }}</h1>
         <p id="cropSubtitle">
-            Search for your crop or use the camera to identify it.
+            {{ t.get('crop_page_subtitle', 'Search for your crop or use the camera to identify it.') }}
         </p>
-
     </div>
-
-
-    <!-- Language -->
-    <div class="crop-language">
-
-        <label for="cropLanguage" id="cropLanguageLabel">
-            Language
-        </label>
-
-        <select id="cropLanguage" onchange="changeCropLanguage()">
-            <option value="en">English</option>
-            <option value="hi">हिन्दी</option>
-            <option value="kn">ಕನ್ನಡ</option>
-        </select>
-
-    </div>
-
 
     <!-- Search -->
     <div class="crop-search">
-
         <input
             type="text"
             id="cropSearch"
-            placeholder="Search crop..."
+            placeholder="{{ t.get('search_crop_placeholder', 'Search crop...') }}"
             oninput="searchCrops()"
         >
-
     </div>
-
 
     <!-- Crop List -->
     <div id="cropList" class="crop-grid"></div>
 
-
     <!-- Selected Crop -->
     <div class="selected-crop">
-
-        <h2 id="selectedTitle">
-            Selected Crop
-        </h2>
-
-        <p id="selectedCrop">
-            No crop selected
-        </p>
-
+        <h2 id="selectedTitle">{{ t.get('selected_crop_title', 'Selected Crop') }}</h2>
+        <p id="selectedCrop">{{ t.get('no_crop_selected', 'No crop selected') }}</p>
     </div>
-
 
     <!-- Camera / Upload -->
     <div class="camera-section">
-
-        <h2 id="identifyTitle">
-            Identify Crop
-
-        </h2>
-
+        <h2 id="identifyTitle">{{ t.get('identify_crop_title', 'Identify Crop') }}</h2>
         <p id="identifyText">
-            You can use your camera or upload an image of the crop.
+            {{ t.get('identify_crop_desc', 'You can use your camera or upload an image of the crop.') }}
         </p>
 
-
         <div class="camera-buttons">
-
             <button
                 type="button"
                 onclick="openCamera()"
                 class="camera-button"
                 id="cameraButton"
             >
-                📷 Open Camera
+                📷 {{ t.get('open_camera_btn', 'Open Camera') }}
             </button>
-
 
             <label
                 for="cropImage"
                 class="upload-button"
                 id="uploadButton"
             >
-                🖼️ Upload Image
+                🖼️ {{ t.get('upload_image_btn', 'Upload Image') }}
             </label>
 
             <input
@@ -103,619 +63,143 @@
                 onchange="showSelectedImage(event)"
                 hidden
             >
-
         </div>
-
 
         <!-- Camera -->
-        <div
-            id="cameraContainer"
-            class="camera-container"
-            style="display:none;"
-        >
-
-            <video
-                id="cameraVideo"
-                autoplay
-                playsinline
-            ></video>
-
+        <div id="cameraContainer" class="camera-container" style="display:none;">
+            <video id="cameraVideo" autoplay playsinline></video>
             <div class="camera-controls">
-
-                <button
-                    type="button"
-                    onclick="captureImage()"
-                    id="captureButton"
-                >
-                    Capture
+                <button type="button" onclick="captureImage()" id="captureButton">
+                    {{ t.get('capture_btn', 'Capture') }}
                 </button>
-
-                <button
-                    type="button"
-                    onclick="closeCamera()"
-                    id="closeCameraButton"
-                >
-                    Close Camera
+                <button type="button" onclick="closeCamera()" id="closeCameraButton">
+                    {{ t.get('close_camera_btn', 'Close Camera') }}
                 </button>
-
             </div>
-
         </div>
-
 
         <!-- Captured Image -->
-        <div
-            id="imagePreview"
-            class="image-preview"
-            style="display:none;"
-        >
-
-            <img
-                id="previewImage"
-                src=""
-                alt="Selected crop"
-            >
-
+        <div id="imagePreview" class="image-preview" style="display:none;">
+            <img id="previewImage" src="" alt="Selected crop">
         </div>
-
     </div>
-
 
 </div>
 
-
 <script>
+const CURRENT_LANG = {{ current_language|tojson }};
+const CAMERA_DENIED_MSG = {{ t.get('camera_access_denied', 'Camera access was denied or is not available.')|tojson }};
 
 const crops = [
-
-    {
-        en: "Rice",
-        hi: "चावल",
-        kn: "ಅಕ್ಕಿ"
-    },
-
-    {
-        en: "Wheat",
-        hi: "गेहूं",
-        kn: "ಗೋಧಿ"
-    },
-
-    {
-        en: "Maize",
-        hi: "मक्का",
-        kn: "ಮೆಕ್ಕೆಜೋಳ"
-    },
-
-    {
-        en: "Corn",
-        hi: "मक्का",
-        kn: "ಮೆಕ್ಕೆಜೋಳ"
-    },
-
-    {
-        en: "Sugarcane",
-        hi: "गन्ना",
-        kn: "ಕಬ್ಬು"
-    },
-
-    {
-        en: "Cotton",
-        hi: "कपास",
-        kn: "ಹತ್ತಿ"
-    },
-
-    {
-        en: "Tomato",
-        hi: "टमाटर",
-        kn: "ಟೊಮೇಟೊ"
-    },
-
-    {
-        en: "Potato",
-        hi: "आलू",
-        kn: "ಆಲೂಗಡ್ಡೆ"
-    },
-
-    {
-        en: "Onion",
-        hi: "प्याज",
-        kn: "ಈರುಳ್ಳಿ"
-    },
-
-    {
-        en: "Carrot",
-        hi: "गाजर",
-        kn: "ಕ್ಯಾರೆಟ್"
-    },
-
-    {
-        en: "Cabbage",
-        hi: "पत्तागोभी",
-        kn: "ಎಲೆಕೋಸು"
-    },
-
-    {
-        en: "Cauliflower",
-        hi: "फूलगोभी",
-        kn: "ಹೂಕೋಸು"
-    },
-
-    {
-        en: "Chilli",
-        hi: "मिर्च",
-        kn: "ಮೆಣಸಿನಕಾಯಿ"
-    },
-
-    {
-        en: "Groundnut",
-        hi: "मूंगफली",
-        kn: "ಕಡಲೆಕಾಯಿ"
-    },
-
-    {
-        en: "Soybean",
-        hi: "सोयाबीन",
-        kn: "ಸೋಯಾಬೀನ್"
-    },
-
-    {
-        en: "Barley",
-        hi: "जौ",
-        kn: "ಬಾರ್ಲಿ"
-    },
-
-    {
-        en: "Millet",
-        hi: "बाजरा",
-        kn: "ರಾಗಿ"
-    },
-
-    {
-        en: "Ragi",
-        hi: "रागी",
-        kn: "ರಾಗಿ"
-    },
-
-    {
-        en: "Banana",
-        hi: "केला",
-        kn: "ಬಾಳೆಹಣ್ಣು"
-    },
-
-    {
-        en: "Mango",
-        hi: "आम",
-        kn: "ಮಾವು"
-    },
-
-    {
-        en: "Apple",
-        hi: "सेब",
-        kn: "ಸೇಬು"
-    },
-
-    {
-        en: "Orange",
-        hi: "संतरा",
-        kn: "ಕಿತ್ತಳೆ"
-    },
-
-    {
-        en: "Grapes",
-        hi: "अंगूर",
-        kn: "ದ್ರಾಕ್ಷಿ"
-    },
-
-    {
-        en: "Watermelon",
-        hi: "तरबूज",
-        kn: "ಕಲ್ಲಂಗಡಿ"
-    },
-
-    {
-        en: "Papaya",
-        hi: "पपीता",
-        kn: "ಪಪ್ಪಾಯಿ"
-    },
-
-    {
-        en: "Coffee",
-        hi: "कॉफी",
-        kn: "ಕಾಫಿ"
-    },
-
-    {
-        en: "Tea",
-        hi: "चाय",
-        kn: "ಚಹಾ"
-    },
-
-    {
-        en: "Coconut",
-        hi: "नारियल",
-        kn: "ತೆಂಗಿನಕಾಯಿ"
-    },
-
-    {
-        en: "Turmeric",
-        hi: "हल्दी",
-        kn: "ಅರಿಶಿನ"
-    },
-
-    {
-        en: "Ginger",
-        hi: "अदरक",
-        kn: "ಶುಂಠಿ"
-    },
-
-    {
-        en: "Garlic",
-        hi: "लहसुन",
-        kn: "ಬೆಳ್ಳುಳ್ಳಿ"
-    }
-
+    { en: "Rice", hi: "धान", kn: "ಭತ್ತ", te: "వరి" },
+    { en: "Wheat", hi: "गेहूँ", kn: "ಗೋಧಿ", te: "గోధుమ" },
+    { en: "Maize", hi: "मक्का", kn: "ಮೆಕ್ಕೆಜೋಳ", te: "మొక్కజొన్న" },
+    { en: "Sugarcane", hi: "गन्ना", kn: "ಕಬ್ಬು", te: "చెరకు" },
+    { en: "Cotton", hi: "कपास", kn: "ಹತ್ತಿ", te: "పత్తి" },
+    { en: "Tomato", hi: "टमाटर", kn: "ಟೊಮೇಟೊ", te: "టమాటా" },
+    { en: "Potato", hi: "आलू", kn: "ಆಲೂಗಡ್ಡೆ", te: "బంగాళాదుంప" },
+    { en: "Onion", hi: "प्याज़", kn: "ಈರುಳ್ಳಿ", te: "ఉల్లిపాయ" },
+    { en: "Carrot", hi: "गाजर", kn: "ಕ್ಯಾರೆಟ್", te: "క్యారెట్" },
+    { en: "Cabbage", hi: "पत्तागोभी", kn: "ಎಲೆಕೋಸು", te: "క్యాబేజీ" },
+    { en: "Cauliflower", hi: "फूलगोभी", kn: "ಹೂಕೋಸು", te: "కాలీఫ్లవర్" },
+    { en: "Chilli", hi: "मिर्च", kn: "ಮೆಣಸಿನಕಾಯಿ", te: "మిరపకాయ" },
+    { en: "Groundnut", hi: "मूंगफली", kn: "ಕಡಲೆಕಾಯಿ", te: "వేరుశనగ" },
+    { en: "Soybean", hi: "सोयाबीन", kn: "ಸೋಯಾಬೀನ್", te: "సోయాబీన్" },
+    { en: "Barley", hi: "जौ", kn: "ಬಾರ್ಲಿ", te: "బార్లీ" },
+    { en: "Millet", hi: "बाजरा", kn: "ಸಜ್ಜೆ", te: "సజ్జలు" },
+    { en: "Ragi", hi: "रागी", kn: "ರಾಗಿ", te: "రాగులు" },
+    { en: "Banana", hi: "केला", kn: "ಬಾಳೆಹಣ್ಣು", te: "అరటిపండు" },
+    { en: "Mango", hi: "आम", kn: "ಮಾವು", te: "మామిడి" },
+    { en: "Apple", hi: "सेब", kn: "ಸೇಬು", te: "ఆపిల్" },
+    { en: "Orange", hi: "संतरा", kn: "ಕಿತ್ತಳೆ", te: "నారింజ" },
+    { en: "Grapes", hi: "अंगूर", kn: "ದ್ರಾಕ್ಷಿ", te: "ద్రాಕ್ಷ" },
+    { en: "Watermelon", hi: "तरबूज", kn: "ಕಲ್ಲಂಗಡಿ", te: "పుచ్చకాయ" },
+    { en: "Papaya", hi: "पपीता", kn: "ಪಪ್ಪಾಯಿ", te: "బొప్పాయి" },
+    { en: "Pomegranate", hi: "अनार", kn: "ದಾಳಿಂಬೆ", te: "దానిమ్మ" },
+    { en: "Coconut", hi: "नारियल", kn: "ತೆಂಗಿನಕಾಯಿ", te: "కొబ్బరి" },
+    { en: "Turmeric", hi: "हल्दी", kn: "ಅರಿಶಿನ", te: "పసుపు" },
+    { en: "Ginger", hi: "अदरक", kn: "ಶುಂಠಿ", te: "అల్లం" },
+    { en: "Garlic", hi: "लहसुन", kn: "ಬೆಳ್ಳುಳ್ಳಿ", te: "వెల్లుల్లి" },
+    { en: "Cucumber", hi: "खीरा", kn: "ಸೌತೆಕಾಯಿ", te: "దోసకాయ" }
 ];
-
 
 let selectedCrop = null;
 let cameraStream = null;
 
-
-function getLanguage() {
-
-    return document.getElementById("cropLanguage").value;
-
-}
-
-
 function displayCrops(list = crops) {
-
-    const language = getLanguage();
-
-    const cropList =
-        document.getElementById("cropList");
-
+    const cropList = document.getElementById("cropList");
     cropList.innerHTML = "";
 
-
     list.forEach((crop) => {
-
-        const card =
-            document.createElement("div");
-
+        const card = document.createElement("div");
         card.className = "crop-card";
-
-        card.textContent = crop[language];
-
+        card.textContent = crop[CURRENT_LANG] || crop.en;
         card.onclick = function() {
-
             selectCrop(crop);
-
         };
-
         cropList.appendChild(card);
-
     });
-
 }
-
 
 function searchCrops() {
-
-    const search =
-        document
-        .getElementById("cropSearch")
-        .value
-        .toLowerCase()
-        .trim();
-
-    const language = getLanguage();
-
-
-    const filtered =
-        crops.filter((crop) => {
-
-            return (
-                crop.en.toLowerCase().includes(search) ||
-                crop.hi.includes(search) ||
-                crop.kn.includes(search)
-            );
-
-        });
-
-
+    const search = document.getElementById("cropSearch").value.toLowerCase().trim();
+    const filtered = crops.filter((crop) => {
+        return (
+            crop.en.toLowerCase().includes(search) ||
+            crop.hi.includes(search) ||
+            crop.kn.includes(search) ||
+            crop.te.includes(search)
+        );
+    });
     displayCrops(filtered);
-
 }
-
 
 function selectCrop(crop) {
-
     selectedCrop = crop;
-
-    const language = getLanguage();
-
-    document.getElementById("selectedCrop").textContent =
-        crop[language];
-
+    document.getElementById("selectedCrop").textContent = crop[CURRENT_LANG] || crop.en;
 }
-
-
-function changeCropLanguage() {
-
-    const language = getLanguage();
-
-    const text = {
-
-        en: {
-
-            title: "Select Your Crop",
-
-            subtitle:
-                "Search for your crop or use the camera to identify it.",
-
-            language: "Language",
-
-            search: "Search crop...",
-
-            selected: "Selected Crop",
-
-            none: "No crop selected",
-
-            identify: "Identify Crop",
-
-            identifyText:
-                "You can use your camera or upload an image of the crop.",
-
-            camera: "📷 Open Camera",
-
-            upload: "🖼️ Upload Image",
-
-            capture: "Capture",
-
-            close: "Close Camera"
-
-        },
-
-        hi: {
-
-            title: "अपनी फसल चुनें",
-
-            subtitle:
-                "अपनी फसल खोजें या उसकी पहचान के लिए कैमरे का उपयोग करें।",
-
-            language: "भाषा",
-
-            search: "फसल खोजें...",
-
-            selected: "चयनित फसल",
-
-            none: "कोई फसल चयनित नहीं है",
-
-            identify: "फसल की पहचान करें",
-
-            identifyText:
-                "आप कैमरे का उपयोग कर सकते हैं या फसल की तस्वीर अपलोड कर सकते हैं।",
-
-            camera: "📷 कैमरा खोलें",
-
-            upload: "🖼️ तस्वीर अपलोड करें",
-
-            capture: "फोटो लें",
-
-            close: "कैमरा बंद करें"
-
-        },
-
-        kn: {
-
-            title: "ನಿಮ್ಮ ಬೆಳೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
-
-            subtitle:
-                "ನಿಮ್ಮ ಬೆಳೆಯನ್ನು ಹುಡುಕಿ ಅಥವಾ ಗುರುತಿಸಲು ಕ್ಯಾಮೆರಾ ಬಳಸಿ.",
-
-            language: "ಭಾಷೆ",
-
-            search: "ಬೆಳೆ ಹುಡುಕಿ...",
-
-            selected: "ಆಯ್ಕೆ ಮಾಡಿದ ಬೆಳೆ",
-
-            none: "ಯಾವುದೇ ಬೆಳೆ ಆಯ್ಕೆ ಮಾಡಿಲ್ಲ",
-
-            identify: "ಬೆಳೆ ಗುರುತಿಸಿ",
-
-            identifyText:
-                "ನೀವು ಕ್ಯಾಮೆರಾ ಬಳಸಬಹುದು ಅಥವಾ ಬೆಳೆಯ ಚಿತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಬಹುದು.",
-
-            camera: "📷 ಕ್ಯಾಮೆರಾ ತೆರೆಯಿರಿ",
-
-            upload: "🖼️ ಚಿತ್ರ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
-
-            capture: "ಚಿತ್ರ ತೆಗೆಯಿರಿ",
-
-            close: "ಕ್ಯಾಮೆರಾ ಮುಚ್ಚಿ"
-
-        }
-
-    };
-
-
-    const t = text[language];
-
-
-    document.getElementById("cropTitle").textContent =
-        t.title;
-
-    document.getElementById("cropSubtitle").textContent =
-        t.subtitle;
-
-    document.getElementById("cropLanguageLabel").textContent =
-        t.language;
-
-    document.getElementById("cropSearch").placeholder =
-        t.search;
-
-    document.getElementById("selectedTitle").textContent =
-        t.selected;
-
-    document.getElementById("identifyTitle").textContent =
-        t.identify;
-
-    document.getElementById("identifyText").textContent =
-        t.identifyText;
-
-    document.getElementById("cameraButton").textContent =
-        t.camera;
-
-    document.getElementById("uploadButton").textContent =
-        t.upload;
-
-    document.getElementById("captureButton").textContent =
-        t.capture;
-
-    document.getElementById("closeCameraButton").textContent =
-        t.close;
-
-
-    if (selectedCrop) {
-
-        document.getElementById("selectedCrop").textContent =
-            selectedCrop[language];
-
-    } else {
-
-        document.getElementById("selectedCrop").textContent =
-            t.none;
-
-    }
-
-
-    searchCrops();
-
-}
-
 
 async function openCamera() {
-
     try {
-
-        cameraStream =
-            await navigator.mediaDevices.getUserMedia({
-                video: {
-                    facingMode: "environment"
-                },
-                audio: false
-            });
-
-
-        const video =
-            document.getElementById("cameraVideo");
-
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: "environment" },
+            audio: false
+        });
+        const video = document.getElementById("cameraVideo");
         video.srcObject = cameraStream;
-
-
-        document.getElementById("cameraContainer").style.display =
-            "block";
-
-    }
-
-    catch (error) {
-
-        alert(
-            "Camera access was denied or is not available."
-        );
-
+        document.getElementById("cameraContainer").style.display = "block";
+    } catch (error) {
+        alert(CAMERA_DENIED_MSG);
         console.error(error);
-
     }
-
 }
-
 
 function captureImage() {
-
-    const video =
-        document.getElementById("cameraVideo");
-
-    const canvas =
-        document.createElement("canvas");
-
-    canvas.width =
-        video.videoWidth;
-
-    canvas.height =
-        video.videoHeight;
-
-
-    const context =
-        canvas.getContext("2d");
-
-    context.drawImage(
-        video,
-        0,
-        0,
-        canvas.width,
-        canvas.height
-    );
-
-
-    const image =
-        canvas.toDataURL("image/jpeg");
-
-
-    document.getElementById("previewImage").src =
-        image;
-
-    document.getElementById("imagePreview").style.display =
-        "block";
-
+    const video = document.getElementById("cameraVideo");
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+    document.getElementById("previewImage").src = canvas.toDataURL("image/jpeg");
+    document.getElementById("imagePreview").style.display = "block";
 }
-
 
 function closeCamera() {
-
     if (cameraStream) {
-
-        cameraStream
-            .getTracks()
-            .forEach(track => track.stop());
-
+        cameraStream.getTracks().forEach(track => track.stop());
         cameraStream = null;
-
     }
-
-
-    document.getElementById("cameraContainer").style.display =
-        "none";
-
+    document.getElementById("cameraContainer").style.display = "none";
 }
-
 
 function showSelectedImage(event) {
-
-    const file =
-        event.target.files[0];
-
-    if (!file) {
-        return;
-    }
-
-
-    const imageURL =
-        URL.createObjectURL(file);
-
-
-    document.getElementById("previewImage").src =
-        imageURL;
-
-    document.getElementById("imagePreview").style.display =
-        "block";
-
+    const file = event.target.files[0];
+    if (!file) return;
+    document.getElementById("previewImage").src = URL.createObjectURL(file);
+    document.getElementById("imagePreview").style.display = "block";
 }
 
-
 displayCrops();
-
 </script>
 
 {% endblock %}

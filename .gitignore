@@ -33,3 +33,8 @@ htmlcov/
 .idea/
 *.swp
 *.swo
+
+# Downloaded raw training dataset images and local backups
+ml/plant_dataset/
+ml/plant_dataset_30k/
+backups/

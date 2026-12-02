@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="field-detail-container" style="max-width: 860px;">
+    <div class="breadcrumb">
+        <a href="{{ url_for('dashboard.home') }}">← {{ t.get('back_to_dashboard', 'Back to Dashboard') }}</a>
+    </div>
+
+    <div class="identify-container">
+        <div class="card-header">
+            <h2>🌿 {{ t.get('plant_identification', 'Plant Identification') }}</h2>
+            <p class="subtitle">
+                {{ t.get('plant_id_standalone_subtitle', 'Take a photo or upload a plant, fruit, or vegetable image. Uses Pl@ntNet API first with automatic offline Local AI fallback.') }}
+            </p>
+        </div>
+
+        {% if not is_configured %}
+        <div class="alert alert-warning">
+            <strong>⚠️ {{ t.get('plantnet_notice_title', 'Pl@ntNet API Key Notice:') }}</strong>
+            {{ t.get('plantnet_notice_body', 'PLANTNET_API_KEY is not currently configured. The system will automatically use the locally trained offline AI model.') }}
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            ℹ️ {{ t.get('offline_fallback_notice', 'Hybrid Mode Active: Online Pl@ntNet API is attempted first; if unavailable, the local MobileNetV2 AI model runs offline.') }}
+        </div>
+        {% endif %}
+
+        {% if error %}
+        <div class="flash flash-error">{{ error }}</div>
+        {% endif %}
+
+        <!-- CAMERA SECTION -->
+        <div class="camera-box mb-4">
+            <h4>📷 {{ t.get('take_photo_title', 'Take a Photo') }}</h4>
+            <p class="helper-text mb-2">
+                {{ t.get('camera_permission_hint', 'Allow camera access when your browser asks for permission.') }}
+            </p>
+
+            <div id="cameraError" class="alert alert-warning" style="display:none;"></div>
+
+            <video id="cameraPreview"
+                   autoplay
+                   playsinline
+                   style="display:none; max-height:350px; width:100%; border-radius:10px; margin-bottom:12px;">
+            </video>
+
+            <canvas id="photoCanvas" style="display:none;"></canvas>
+
+            <div class="form-buttons" style="flex-wrap:wrap;">
+                <button type="button" id="startCamera" class="btn btn-secondary">
+                    📷 {{ t.get('open_camera_btn', 'Open Camera') }}
+                </button>
+                <button type="button" id="capturePhoto" class="btn btn-success" style="display:none;">
+                    {{ t.get('capture_photo_btn', 'Capture Photo') }}
+                </button>
+                <button type="button" id="stopCamera" class="btn btn-outline" style="display:none;">
+                    {{ t.get('close_camera_btn', 'Close Camera') }}
+                </button>
+            </div>
+        </div>
+
+        <!-- UPLOAD SECTION -->
+        <div class="upload-card">
+            <form method="POST" enctype="multipart/form-data" id="plantForm">
+                <h4>🖼️ {{ t.get('upload_plant_image_title', 'Upload a Plant Image') }}</h4>
+
+                <div class="upload-dropzone" onclick="document.getElementById('plant_image').click()">
+                    <div id="dropzonePlaceholder">
+                        <div class="upload-icon">📸</div>
+                        <p class="text-muted">{{ t.get('supported_formats_hint', 'Supports JPG, JPEG, PNG, WEBP, and BMP (Max 16 MB)') }}</p>
+                    </div>
+                    <img id="imagePreview"
+                         alt="Selected plant preview"
+                         class="preview-img"
+                         style="display:none;">
+                </div>
+
+                <input type="file"
+                       id="plant_image"
+                       name="plant_image"
+                       accept="image/jpeg,image/png,image/webp,image/bmp"
+                       style="margin-top:10px;"
+                       required>
+
+                <div class="form-group mt-3" style="text-align:left;">
+                    <label for="organ">{{ t.get('plant_organ_label', 'Plant Organ Shown in Image:') }}</label>
+                    <select id="organ" name="organ" class="form-select">
+                        <option value="auto">{{ t.get('organ_auto', 'Auto-detect Organ') }}</option>
+                        <option value="leaf">{{ t.get('organ_leaf', 'Leaf') }}</option>
+                        <option value="flower">{{ t.get('organ_flower', 'Flower') }}</option>
+                        <option value="fruit">{{ t.get('organ_fruit', 'Fruit') }}</option>
+                        <option value="bark">{{ t.get('organ_bark', 'Bark / Stem') }}</option>
+                    </select>
+                </div>
+
+                <div id="loadingIndicator" class="loading-banner mt-3" style="display:none;">
+                    <span class="spinner"></span>
+                    <span>{{ t.get('identifying_loading', 'Analyzing image with Hybrid AI...') }}</span>
+                </div>
+
+                <div class="form-buttons mt-3" style="justify-content:center;">
+                    <button type="submit" id="submitBtn" class="btn btn-primary btn-lg">
+                        🔍 {{ t.get('identify_plant_btn', 'Identify Plant') }}
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        {% if image_url %}
+        <div class="mt-4" style="text-align:center;">
+            <h4 class="mb-2">{{ t.get('uploaded_image_title', 'Uploaded Image') }}</h4>
+            <img src="{{ image_url }}"
+                 alt="Uploaded plant"
+                 class="preview-img"
+                 style="border:1px solid #dcedc8;">
+        </div>
+        {% endif %}
+
+        {% if result %}
+        <div class="result-section mt-4">
+            {% if fallback_reason %}
+            <div class="alert alert-warning mb-3">
+                ℹ️ {{ t.get('fallback_used_msg', 'Pl@ntNet API unavailable ({reason}). Automatically switched to Local Offline AI Model.').format(reason=fallback_reason) }}
+            </div>
+            {% endif %}
+
+            {% if low_confidence %}
+            <div class="alert alert-warning mb-3">
+                ⚠️ {{ t.get('low_confidence_warning', 'Low confidence prediction. Please try a clearer close-up photo.') }}
+            </div>
+            {% endif %}
+
+            <div class="result-header">
+                <h3>🌿 {{ t.get('identification_result', 'Identification Result') }}</h3>
+                <span class="badge-confidence">
+                    {{ result.best_match.confidence_percent }}{{ t.get('confidence_suffix', '% Confidence') }}
+                </span>
+            </div>
+
+            <div class="method-badge-row mb-3">
+                <span><strong>{{ t.get('identified_via', 'Identification Method') }}:</strong></span>
+                <span class="badge-method">{{ result.method_label }}</span>
+                {% if result.best_match.category %}
+                <span class="badge-crop">🏷️ {{ t.get('category_label', 'Category') }}: {{ result.best_match.category }}</span>
+                {% endif %}
+            </div>
+
+            <div class="best-match-card">
+                <div class="match-info">
+                    <h4>{{ result.best_match.localized_name or result.best_match.common_name }}</h4>
+                    {% if result.best_match.localized_name and result.best_match.localized_name != result.best_match.common_name %}
+                    <p class="text-muted" style="font-size:13px;">{{ result.best_match.common_name }}</p>
+                    {% endif %}
+                    {% if result.best_match.scientific_name %}
+                    <p class="scientific-title">
+                        <strong>{{ t.get('scientific_name_label', 'Scientific Name') }}:</strong>
+                        <em>{{ result.best_match.full_scientific_name or result.best_match.scientific_name }}</em>
+                    </p>
+                    {% endif %}
+                    <div class="taxa-details">
+                        {% if result.best_match.family %}
+                        <span><strong>{{ t.get('family_label', 'Family') }}:</strong> {{ result.best_match.family }}</span>
+                        {% endif %}
+                        {% if result.best_match.genus %}
+                        <span><strong>{{ t.get('genus_label', 'Genus') }}:</strong> {{ result.best_match.genus }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {% if result.top_predictions %}
+            <div class="alternatives-box mt-3">
+                <h4>{{ t.get('top_predictions_title', 'Top Predictions') }}</h4>
+                <p class="helper-text mb-2">{{ t.get('ai_disclaimer', 'These are AI predictions. Verify visually before agricultural application.') }}</p>
+                <div class="alternatives-list">
+                    {% for item in result.top_predictions %}
+                    <div class="alt-item">
+                        <div>
+                            <strong>{{ loop.index }}. {{ item.localized_name or item.common_name }}</strong>
+                            {% if item.category %}
+                            <span class="badge-sm">{{ item.category }}</span>
+                            {% endif %}
+                            {% if item.scientific_name %}
+                            <span class="text-muted"><em>({{ item.scientific_name }})</em></span>
+                            {% endif %}
+                        </div>
+                        <span class="badge-confidence">{{ item.confidence_percent }}%</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+(function () {
+    const startButton = document.getElementById("startCamera");
+    const captureButton = document.getElementById("capturePhoto");
+    const stopButton = document.getElementById("stopCamera");
+    const video = document.getElementById("cameraPreview");
+    const canvas = document.getElementById("photoCanvas");
+    const fileInput = document.getElementById("plant_image");
+    const preview = document.getElementById("imagePreview");
+    const placeholder = document.getElementById("dropzonePlaceholder");
+    const cameraError = document.getElementById("cameraError");
+
+    const MSG_UNSUPPORTED = {{ t.get('camera_unsupported', 'Camera access is not supported here.')|tojson }};
+    const MSG_PERMISSION = {{ t.get('camera_error_permission', 'Unable to open the camera.')|tojson }};
+    const MSG_NOT_READY = {{ t.get('camera_not_ready', 'The camera is not ready yet.')|tojson }};
+    const MSG_CAPTURE_FAIL = {{ t.get('camera_capture_failed', 'Could not capture the photo.')|tojson }};
+
+    let cameraStream = null;
+
+    function showCameraError(message) {
+        cameraError.textContent = message;
+        cameraError.style.display = "block";
+    }
+
+    function stopCamera() {
+        if (cameraStream) {
+            cameraStream.getTracks().forEach(track => track.stop());
+            cameraStream = null;
+        }
+        video.srcObject = null;
+        video.style.display = "none";
+        captureButton.style.display = "none";
+        stopButton.style.display = "none";
+        startButton.style.display = "inline-flex";
+    }
+
+    startButton.addEventListener("click", async function () {
+        cameraError.style.display = "none";
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            showCameraError(MSG_UNSUPPORTED);
+            return;
+        }
+        try {
+            cameraStream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { ideal: "environment" } },
+                audio: false
+            });
+            video.srcObject = cameraStream;
+            video.style.display = "block";
+            await video.play();
+            startButton.style.display = "none";
+            captureButton.style.display = "inline-flex";
+            stopButton.style.display = "inline-flex";
+        } catch (error) {
+            showCameraError(MSG_PERMISSION);
+        }
+    });
+
+    captureButton.addEventListener("click", function () {
+        if (!video.videoWidth || !video.videoHeight) {
+            showCameraError(MSG_NOT_READY);
+            return;
+        }
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        canvas.toBlob(function (blob) {
+            if (!blob) {
+                showCameraError(MSG_CAPTURE_FAIL);
+                return;
+            }
+            const photoFile = new File([blob], "plant_camera_photo.jpg", { type: "image/jpeg" });
+            const transfer = new DataTransfer();
+            transfer.items.add(photoFile);
+            fileInput.files = transfer.files;
+
+            preview.src = URL.createObjectURL(blob);
+            preview.style.display = "block";
+            if (placeholder) placeholder.style.display = "none";
+            stopCamera();
+            preview.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, "image/jpeg", 0.92);
+    });
+
+    stopButton.addEventListener("click", stopCamera);
+
+    fileInput.addEventListener("change", function () {
+        const file = fileInput.files && fileInput.files[0];
+        if (file) {
+            preview.src = URL.createObjectURL(file);
+            preview.style.display = "block";
+            if (placeholder) placeholder.style.display = "none";
+        } else {
+            preview.style.display = "none";
+            if (placeholder) placeholder.style.display = "block";
+        }
+    });
+
+    document.getElementById("plantForm").addEventListener("submit", function () {
+        stopCamera();
+        const loader = document.getElementById("loadingIndicator");
+        const btn = document.getElementById("submitBtn");
+        if (loader) loader.style.display = "flex";
+        if (btn) btn.disabled = true;
+    });
+
+    window.addEventListener("pagehide", stopCamera);
+})();
+</script>
+
+{% endblock %}

@@ -5,30 +5,30 @@
 <div class="field-detail-container">
     <!-- Breadcrumb -->
     <div class="breadcrumb">
-        <a href="{{ url_for('dashboard.field_detail', field_id=field.id) }}">← Back to {{ field.name }}</a>
+        <a href="{{ url_for('dashboard.field_detail', field_id=field.id) }}">← {{ t.get('back_to_field', 'Back to {name}').format(name=field.name) }}</a>
     </div>
 
     <!-- Overview Banner -->
     <div class="recommendation-header">
         <div class="header-left">
-            <h2>Fertilizer Recommendation Report</h2>
-            <p class="subtitle">AI Machine Learning agronomic analysis for <strong>{{ field.name }}</strong></p>
+            <h2>{{ t.get('recommendation_report_title', 'Fertilizer Recommendation Report') }}</h2>
+            <p class="subtitle">{{ t.get('recommendation_report_subtitle', 'AI Machine Learning agronomic analysis for') }} <strong>{{ field.name }}</strong></p>
         </div>
         <div class="header-right">
-            <span class="badge-crop">🌱 {{ analysis.crop_type }}</span>
-            <span class="badge-soil">🪨 {{ analysis.soil_type }} Soil</span>
+            <span class="badge-crop">🌱 {{ translate_crop(analysis.crop_type) }}</span>
+            <span class="badge-soil">🪨 {{ translate_soil(analysis.soil_type) }} {{ t.get('soil_suffix', 'Soil') }}</span>
         </div>
     </div>
 
     <!-- Hero Card: Recommended Fertilizer -->
     <div class="hero-recommendation-card">
-        <div class="hero-badge">AI RECOMMENDED FERTILIZER</div>
+        <div class="hero-badge">{{ t.get('ai_recommended_fertilizer', 'AI RECOMMENDED FERTILIZER') }}</div>
         <div class="hero-content">
             <div class="hero-title-group">
                 <h1 class="fertilizer-name">{{ prediction.predicted_fertilizer }}</h1>
                 {% if prediction.confidence_percent %}
                 <span class="confidence-pill">
-                    🎯 {{ prediction.confidence_percent }}% Model Confidence
+                    🎯 {{ prediction.confidence_percent }}{{ t.get('model_confidence_suffix', '% Model Confidence') }}
                 </span>
                 {% endif %}
             </div>
@@ -36,22 +36,22 @@
             {% set finfo = prediction.fertilizer_info %}
             <div class="fertilizer-spec-grid">
                 <div class="spec-item">
-                    <span class="spec-label">NPK Formula</span>
+                    <span class="spec-label">{{ t.get('npk_formula', 'NPK Formula') }}</span>
                     <span class="spec-value">{{ finfo.npk_ratio }}</span>
                 </div>
                 <div class="spec-item">
-                    <span class="spec-label">Primary Nutrient</span>
+                    <span class="spec-label">{{ t.get('primary_nutrient', 'Primary Nutrient') }}</span>
                     <span class="spec-value">{{ finfo.primary_nutrient }}</span>
                 </div>
             </div>
 
             <div class="advisory-block mt-3">
-                <h4>🎯 Agronomic Purpose:</h4>
+                <h4>🎯 {{ t.get('agronomic_purpose', 'Agronomic Purpose') }}:</h4>
                 <p>{{ finfo.best_for }}</p>
             </div>
 
             <div class="advisory-block mt-2">
-                <h4>💡 Application Guidelines:</h4>
+                <h4>💡 {{ t.get('application_guidelines', 'Application Guidelines') }}:</h4>
                 <p>{{ finfo.application_tips }}</p>
             </div>
         </div>
@@ -61,36 +61,36 @@
     <div class="two-column-grid mt-4">
         <!-- Soil pH Health Card -->
         <div class="info-card">
-            <h3>Soil pH & Soil Health</h3>
+            <h3>{{ t.get('soil_ph_health_title', 'Soil pH & Soil Health') }}</h3>
             {% set ph_data = prediction.ph_analysis %}
             <div class="ph-indicator-box ph-box-{{ ph_data.color }}">
-                <div class="ph-big-number">pH {{ analysis.ph|round(2) }}</div>
-                <div class="ph-status-text"><strong>Status:</strong> {{ ph_data.status }}</div>
+                <div class="ph-big-number">{{ t.get('ph_short', 'pH') }} {{ analysis.ph|round(2) }}</div>
+                <div class="ph-status-text"><strong>{{ t.get('status_label', 'Status') }}:</strong> {{ ph_data.status }}</div>
             </div>
             <p class="ph-notes mt-2">{{ ph_data.notes }}</p>
         </div>
 
         <!-- Soil Parameters Tested -->
         <div class="info-card">
-            <h3>Tested Soil & Climate Parameters</h3>
+            <h3>{{ t.get('tested_soil_climate_title', 'Tested Soil & Climate Parameters') }}</h3>
             <div class="params-table-wrapper">
                 <table class="params-table">
                     <tr>
-                        <td><strong>Nitrogen (N):</strong></td>
+                        <td><strong>{{ t.get('nitrogen', 'Nitrogen') }} (N):</strong></td>
                         <td>{{ analysis.nitrogen|round(1) }} kg/ha</td>
-                        <td><strong>Temperature:</strong></td>
+                        <td><strong>{{ t.get('temperature', 'Temperature') }}:</strong></td>
                         <td>{{ analysis.temperature|round(1) }} °C</td>
                     </tr>
                     <tr>
-                        <td><strong>Phosphorus (P):</strong></td>
+                        <td><strong>{{ t.get('phosphorus', 'Phosphorus') }} (P):</strong></td>
                         <td>{{ analysis.phosphorus|round(1) }} kg/ha</td>
-                        <td><strong>Humidity:</strong></td>
+                        <td><strong>{{ t.get('humidity', 'Humidity') }}:</strong></td>
                         <td>{{ analysis.humidity|round(1) }} %</td>
                     </tr>
                     <tr>
-                        <td><strong>Potassium (K):</strong></td>
+                        <td><strong>{{ t.get('potassium', 'Potassium') }} (K):</strong></td>
                         <td>{{ analysis.potassium|round(1) }} kg/ha</td>
-                        <td><strong>Moisture:</strong></td>
+                        <td><strong>{{ t.get('moisture', 'Moisture') }}:</strong></td>
                         <td>{{ analysis.moisture|round(1) }} %</td>
                     </tr>
                 </table>
@@ -101,8 +101,8 @@
     <!-- Probability Distribution (if available) -->
     {% if prediction.probabilities %}
     <div class="content-section mt-4">
-        <h3>Model Probability Distribution</h3>
-        <p class="text-muted">Relative suitability scores across all evaluated fertilizer blends:</p>
+        <h3>{{ t.get('model_prob_dist_title', 'Model Probability Distribution') }}</h3>
+        <p class="text-muted">{{ t.get('model_prob_dist_subtitle', 'Relative suitability scores across all evaluated fertilizer blends:') }}</p>
         <div class="prob-grid mt-2">
             {% for item in prediction.probabilities %}
             <div class="prob-item {% if item.fertilizer == prediction.predicted_fertilizer %}prob-highlight{% endif %}">
@@ -122,13 +122,13 @@
     <!-- Action Buttons -->
     <div class="bottom-actions mt-4">
         <a href="{{ url_for('fields.enter_soil_data', field_id=field.id) }}" class="btn btn-primary">
-            🧪 Enter New Soil Test
+            🧪 {{ t.get('enter_new_soil_test', 'Enter New Soil Test') }}
         </a>
         <a href="{{ url_for('dashboard.field_detail', field_id=field.id) }}" class="btn btn-outline">
-            ← Back to Field Details
+            ← {{ t.get('back_to_field_details', 'Back to Field Details') }}
         </a>
         <a href="{{ url_for('dashboard.home') }}" class="btn btn-outline">
-            🌾 All Fields
+            🌾 {{ t.get('all_fields', 'All Fields') }}
         </a>
     </div>
 </div>

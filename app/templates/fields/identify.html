@@ -5,32 +5,33 @@
 <div class="field-detail-container">
     <!-- Breadcrumb -->
     <div class="breadcrumb">
-        <a href="{{ url_for('dashboard.field_detail', field_id=field.id) }}">← Back to {{ field.name }}</a>
+        <a href="{{ url_for('dashboard.field_detail', field_id=field.id) }}">← {{ t.get('back_to_field', 'Back to {name}').format(name=field.name) }}</a>
     </div>
 
     <div class="identify-container">
         <!-- Header -->
         <div class="card-header">
-            <h2>🌿 Crop & Plant Identification</h2>
+            <h2>🌿 {{ t.get('crop_plant_id_title', 'Crop & Plant Identification')|safe }}</h2>
             <p class="subtitle">
-                Upload a photograph of your crop or plant (leaf, flower, or fruit) to identify it using the Pl@ntNet Botanical AI API.
+                {{ t.get('crop_plant_id_subtitle', 'Upload a photograph of your crop, fruit, or vegetable.') }}
             </p>
         </div>
 
         <!-- Field Info Strip -->
-        <div class="field-info-strip">
-            <span><strong>Field:</strong> {{ field.name }}</span>
-            <span><strong>Location:</strong> {{ field.location if field.location else 'Not set' }}</span>
-            <span><strong>Current Field Crop:</strong> <span class="badge-crop">{{ field.crop_type }}</span></span>
+        <div class="field-info-strip mb-4">
+            <span><strong>{{ t.get('field_label', 'Field') }}:</strong> {{ field.name }}</span>
+            <span><strong>{{ t.get('location_label', 'Location') }}:</strong> {{ translate_location(field.location) if field.location else t.get('not_specified', 'Not specified') }}</span>
+            <span><strong>{{ t.get('current_crop_label', 'Current Field Crop') }}:</strong> <span class="badge-crop">{{ translate_crop(field.crop_type) }}</span></span>
         </div>
 
         {% if not is_configured %}
         <div class="alert alert-warning">
-            <strong>⚠️ Pl@ntNet API Key Notice:</strong>
-            <code>PLANTNET_API_KEY</code> is not currently set in your <code>.env</code> file.
-            To connect to the live Pl@ntNet service, obtain an API key from
-            <a href="https://my.plantnet.org/" target="_blank" rel="noopener noreferrer">my.plantnet.org</a>
-            and add <code>PLANTNET_API_KEY=your_key</code> to your <code>.env</code> file.
+            <strong>⚠️ {{ t.get('plantnet_notice_title', 'Pl@ntNet API Key Notice:') }}</strong>
+            {{ t.get('plantnet_notice_body', 'PLANTNET_API_KEY is not currently configured. The system will automatically use the locally trained offline AI model.') }}
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            ℹ️ {{ t.get('offline_fallback_notice', 'Hybrid Mode Active: Online Pl@ntNet API is attempted first; if unavailable, the local MobileNetV2 AI model runs offline.') }}
         </div>
         {% endif %}
 
@@ -40,8 +41,8 @@
                 <div class="upload-dropzone" onclick="document.getElementById('imageInput').click()">
                     <div id="dropzoneContent">
                         <div class="upload-icon">📷</div>
-                        <h3>Click or Tap to Upload Plant Photograph</h3>
-                        <p class="text-muted">Supports JPG, PNG, WEBP, and BMP (Max 16 MB)</p>
+                        <h3>{{ t.get('click_tap_upload', 'Click or Tap to Upload Plant Photograph') }}</h3>
+                        <p class="text-muted">{{ t.get('supported_formats_hint', 'Supports JPG, PNG, WEBP, and BMP (Max 16 MB)') }}</p>
                     </div>
                     <img id="imagePreview" src="" alt="Selected Plant" style="display:none;" class="preview-img">
                 </div>
@@ -50,7 +51,7 @@
                     type="file"
                     id="imageInput"
                     name="image"
-                    accept="image/png, image/jpeg, image/jpg, image/webp"
+                    accept="image/png, image/jpeg, image/jpg, image/webp, image/bmp"
                     style="display:none;"
                     onchange="previewSelectedImage(event)"
                     required
@@ -58,23 +59,28 @@
 
                 <div class="form-row mt-3">
                     <div class="form-group flex-1">
-                        <label for="organ">Plant Organ Shown in Image:</label>
+                        <label for="organ">{{ t.get('plant_organ_label', 'Plant Organ Shown in Image:') }}</label>
                         <select id="organ" name="organ" class="form-select">
-                            <option value="auto">Auto-detect Organ</option>
-                            <option value="leaf">Leaf</option>
-                            <option value="flower">Flower</option>
-                            <option value="fruit">Fruit</option>
-                            <option value="bark">Bark / Stem</option>
+                            <option value="auto">{{ t.get('organ_auto', 'Auto-detect Organ') }}</option>
+                            <option value="leaf">{{ t.get('organ_leaf', 'Leaf') }}</option>
+                            <option value="flower">{{ t.get('organ_flower', 'Flower') }}</option>
+                            <option value="fruit">{{ t.get('organ_fruit', 'Fruit') }}</option>
+                            <option value="bark">{{ t.get('organ_bark', 'Bark / Stem') }}</option>
                         </select>
                     </div>
                 </div>
 
+                <div id="loadingIndicator" class="loading-banner" style="display:none;">
+                    <span class="spinner"></span>
+                    <span>{{ t.get('identifying_loading', 'Analyzing image with Hybrid AI...') }}</span>
+                </div>
+
                 <div class="form-buttons mt-3">
                     <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
-                        🌿 Identify Plant with Pl@ntNet
+                        🌿 {{ t.get('identify_plant_btn', 'Identify Plant') }}
                     </button>
                     <a href="{{ url_for('dashboard.field_detail', field_id=field.id) }}" class="btn btn-outline">
-                        Cancel
+                        {{ t.get('cancel', 'Cancel') }}
                     </a>
                 </div>
             </form>
@@ -83,24 +89,54 @@
         <!-- Identification Results Section -->
         {% if identification_result and identification_result.success %}
         <div class="result-section mt-4">
+            {% if identification_result.fallback_reason %}
+            <div class="alert alert-warning mb-3">
+                ℹ️ {{ t.get('fallback_used_msg', 'Pl@ntNet API unavailable ({reason}). Automatically switched to Local Offline AI Model.').format(reason=identification_result.fallback_reason) }}
+            </div>
+            {% endif %}
+
+            {% if identification_result.low_confidence %}
+            <div class="alert alert-warning mb-3">
+                ⚠️ {{ t.get('low_confidence_warning', 'Low confidence prediction. Please try a clearer close-up photo.') }}
+            </div>
+            {% endif %}
+
             <div class="result-header">
-                <h3>Identification Result</h3>
+                <h3>{{ t.get('identification_result', 'Identification Result') }}</h3>
                 <span class="badge-confidence">
-                    {{ identification_result.best_match.confidence_percent }}% Confidence
+                    {{ identification_result.best_match.confidence_percent }}{{ t.get('confidence_suffix', '% Confidence') }}
                 </span>
+            </div>
+
+            <div class="method-badge-row mb-3">
+                <span><strong>{{ t.get('identified_via', 'Identification Method') }}:</strong></span>
+                <span class="badge-method">{{ identification_result.method_label }}</span>
+                {% if identification_result.best_match.category %}
+                <span class="badge-crop">🏷️ {{ t.get('category_label', 'Category') }}: {{ identification_result.best_match.category }}</span>
+                {% endif %}
             </div>
 
             <div class="best-match-card">
                 <div class="match-info">
-                    <h4>{{ identification_result.best_match.common_name }}</h4>
+                    <h4>{{ identification_result.best_match.localized_name or identification_result.best_match.common_name }}</h4>
+                    {% if identification_result.best_match.localized_name and identification_result.best_match.localized_name != identification_result.best_match.common_name %}
+                    <p class="text-muted" style="font-size:13px;">{{ identification_result.best_match.common_name }}</p>
+                    {% endif %}
+                    {% if identification_result.best_match.scientific_name %}
                     <p class="scientific-title">
+                        <strong>{{ t.get('scientific_name_label', 'Scientific Name') }}:</strong>
                         <em>{{ identification_result.best_match.full_scientific_name or identification_result.best_match.scientific_name }}</em>
                     </p>
+                    {% endif %}
                     <div class="taxa-details">
-                        <span><strong>Family:</strong> {{ identification_result.best_match.family or 'Unknown' }}</span>
-                        <span><strong>Genus:</strong> {{ identification_result.best_match.genus or 'Unknown' }}</span>
+                        {% if identification_result.best_match.family %}
+                        <span><strong>{{ t.get('family_label', 'Family') }}:</strong> {{ identification_result.best_match.family }}</span>
+                        {% endif %}
+                        {% if identification_result.best_match.genus %}
+                        <span><strong>{{ t.get('genus_label', 'Genus') }}:</strong> {{ identification_result.best_match.genus }}</span>
+                        {% endif %}
                         {% if identification_result.best_match.all_common_names %}
-                        <span><strong>Other Names:</strong> {{ identification_result.best_match.all_common_names|join(', ') }}</span>
+                        <span><strong>{{ t.get('other_names_label', 'Other Names') }}:</strong> {{ identification_result.best_match.all_common_names|join(', ') }}</span>
                         {% endif %}
                     </div>
                 </div>
@@ -113,7 +149,7 @@
                             value="{{ identification_result.best_match.common_name }}"
                         >
                         <button type="submit" class="btn btn-success btn-lg">
-                            ✓ Use "{{ identification_result.best_match.common_name }}" as Field Crop
+                            ✓ {{ t.get('use_as_field_crop_btn', 'Use "{name}" as Field Crop').format(name=(identification_result.best_match.localized_name or identification_result.best_match.common_name)) }}
                         </button>
                     </form>
                 </div>
@@ -121,19 +157,24 @@
 
             {% if identification_result.alternatives %}
             <div class="alternatives-box mt-3">
-                <h4>Other Potential Matches:</h4>
+                <h4>{{ t.get('other_potential_matches', 'Top Predictions / Potential Matches') }}:</h4>
                 <div class="alternatives-list">
                     {% for alt in identification_result.alternatives %}
                     <div class="alt-item">
                         <div>
-                            <strong>{{ alt.common_name }}</strong>
+                            <strong>{{ alt.localized_name or alt.common_name }}</strong>
+                            {% if alt.category %}
+                            <span class="badge-sm">{{ alt.category }}</span>
+                            {% endif %}
+                            {% if alt.scientific_name %}
                             <span class="text-muted"><em>({{ alt.scientific_name }})</em></span>
+                            {% endif %}
                         </div>
                         <div class="alt-actions">
                             <span class="badge-sm">{{ alt.confidence_percent }}%</span>
                             <form method="POST" action="{{ url_for('fields.update_crop', field_id=field.id) }}" style="display:inline;">
                                 <input type="hidden" name="crop_type" value="{{ alt.common_name }}">
-                                <button type="submit" class="btn btn-xs btn-outline">Select This</button>
+                                <button type="submit" class="btn btn-xs btn-outline">{{ t.get('select_this_btn', 'Select This') }}</button>
                             </form>
                         </div>
                     </div>
@@ -157,6 +198,13 @@ function previewSelectedImage(event) {
         dropContent.style.display = "none";
     }
 }
+
+document.getElementById("plantnetForm").addEventListener("submit", function () {
+    const loader = document.getElementById("loadingIndicator");
+    const btn = document.getElementById("submitBtn");
+    if (loader) loader.style.display = "flex";
+    if (btn) btn.disabled = true;
+});
 </script>
 
 {% endblock %}

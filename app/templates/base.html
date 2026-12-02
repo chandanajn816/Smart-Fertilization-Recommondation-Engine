@@ -1,38 +1,165 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="{{ current_language | default('en') }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Smart Fertilizer Recommendation Engine</title>
+    <title>{{ t.get('site_title', 'Smart Fertilizer Recommendation Engine') }}</title>
+
+    <!-- Regional Noto fonts for English, Kannada, Telugu, and Hindi with system fallbacks -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body, input, select, button, textarea {
+            font-family: "Noto Sans", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Nirmala UI", "Tunga", "Gautami", "Mangal", Arial, sans-serif;
+        }
+
+        .language-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: 8px;
+        }
+
+        .language-selector label {
+            font-size: 13px;
+            font-weight: 600;
+            color: white;
+            white-space: nowrap;
+        }
+
+        .language-selector select {
+            padding: 6px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 6px;
+            background-color: white;
+            color: #1f2d22;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            max-width: 150px;
+        }
+
+        .language-selector select:focus {
+            outline: 2px solid #a5d6a7;
+            outline-offset: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .nav-pill-link {
+            padding: 6px 11px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .nav-pill-link:hover {
+            background: rgba(255, 255, 255, 0.14);
+            opacity: 1 !important;
+        }
+
+        @media (max-width: 820px) {
+            .main-nav {
+                flex-wrap: wrap;
+                gap: 12px;
+                padding: 12px 16px;
+            }
+
+            .nav-links {
+                width: 100%;
+                gap: 10px;
+            }
+
+            .language-selector {
+                margin-left: 0;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
     <!-- Navigation -->
     <nav class="main-nav">
+
         <div class="nav-brand">
             <a href="{{ url_for('dashboard.home') if current_user.is_authenticated else url_for('auth.login') }}">
-                🌱 Smart Fertilizer Engine
+                🌱 {{ t.get('site_title', 'Smart Fertilizer Recommendation Engine') }}
             </a>
         </div>
 
         <div class="nav-links">
+
             {% if current_user.is_authenticated %}
-                <a href="{{ url_for('dashboard.home') }}">Dashboard</a>
-                <a href="{{ url_for('fields.add_field') }}">+ Add Field</a>
-                <span class="user-greeting">👤 {{ current_user.name }}</span>
-                <a href="{{ url_for('auth.logout') }}" class="nav-logout">Logout</a>
+
+                <a href="{{ url_for('dashboard.home') }}" class="nav-pill-link">
+                    {{ t.get('dashboard', 'Dashboard') }}
+                </a>
+
+                <a href="{{ url_for('fields.add_field') }}" class="nav-pill-link">
+                    + {{ t.get('add_field', 'Add Field') }}
+                </a>
+
+                <a href="{{ url_for('plant_id.identify') }}" class="nav-pill-link">
+                    🌿 {{ t.get('plant_identification', 'Plant Identification') }}
+                </a>
+
+                <a href="{{ url_for('auth.profile') }}" class="nav-pill-link" title="{{ t.get('profile', 'Profile') }}">
+                    👤 {{ current_user.name }}
+                </a>
+
+                <a href="{{ url_for('auth.logout') }}" class="nav-logout">
+                    {{ t.get('logout', 'Logout') }}
+                </a>
+
             {% else %}
-                <a href="{{ url_for('auth.login') }}">Login</a>
-                <a href="{{ url_for('auth.signup') }}">Register</a>
+
+                <a href="{{ url_for('auth.login') }}" class="nav-pill-link">
+                    {{ t.get('login', 'Login') }}
+                </a>
+
+                <a href="{{ url_for('auth.signup') }}" class="nav-pill-link">
+                    {{ t.get('signup', 'Sign Up') }}
+                </a>
+
             {% endif %}
+
+            <!-- Language Selector -->
+            <div class="language-selector">
+                <label for="languageSelect">
+                    🌐 {{ t.get('language', 'Language') }}
+                </label>
+
+                <select
+                    id="languageSelect"
+                    aria-label="{{ t.get('select_language', 'Select Language') }}"
+                    data-lang-url="{{ url_for('set_language', lang='__LANG__') }}"
+                    onchange="changeLanguage(this.value)"
+                >
+                    {% for code, name in supported_languages.items() %}
+                        <option
+                            value="{{ code }}"
+                            {% if current_language == code %}selected{% endif %}
+                        >
+                            {{ name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
         </div>
     </nav>
 
+    <!-- Main Content -->
     <main class="container">
 
         <!-- Flash Messages -->
@@ -53,6 +180,21 @@
 
     </main>
 
-</body>
+    <!-- Language Switching Script -->
+    <script>
+        function changeLanguage(lang) {
+            const supportedLanguages = ["en", "kn", "te", "hi"];
+            if (!supportedLanguages.includes(lang)) {
+                return;
+            }
+            const select = document.getElementById("languageSelect");
+            const languageUrlTemplate = (select && select.dataset.langUrl) || "/set-language/__LANG__";
+            window.location.href = languageUrlTemplate.replace(
+                "__LANG__",
+                encodeURIComponent(lang)
+            );
+        }
+    </script>
 
+</body>
 </html>

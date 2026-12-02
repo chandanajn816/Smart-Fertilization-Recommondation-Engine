@@ -2,78 +2,1413 @@
 
 {% block content %}
 
-<div class="form-container">
-    <div class="form-card">
-        <div class="card-header">
-            <h2>Add New Agricultural Field</h2>
-            <p class="subtitle">Register a field to start monitoring soil health and getting fertilizer predictions.</p>
+<style>
+.farm-form {
+    max-width: 760px;
+    margin: 25px auto;
+    padding: 30px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 5px 22px rgba(0, 0, 0, 0.07);
+}
+
+.farm-form h2 {
+    color: #216b35;
+    margin: 0 0 8px;
+}
+
+.farm-form .intro {
+    color: #5d6b60;
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+
+.farm-form .form-group {
+    margin-bottom: 20px;
+}
+
+.farm-form label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.farm-form input,
+.farm-form select {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 13px;
+    border: 1px solid #cbd5cb;
+    border-radius: 9px;
+    background: #fff;
+    font-size: 16px;
+    box-sizing: border-box;
+}
+
+.farm-form input:focus,
+.farm-form select:focus {
+    outline: 2px solid #8ac79a;
+    border-color: #287d3c;
+}
+
+.farm-form .hint {
+    display: block;
+    color: #68766b;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.farm-form .required {
+    color: #c62828;
+}
+
+.farm-form .location-box {
+    padding: 18px;
+    background: #f3f8f2;
+    border-radius: 12px;
+    margin-bottom: 22px;
+}
+
+.farm-form .location-box h3 {
+    color: #216b35;
+    font-size: 18px;
+    margin: 0 0 16px;
+}
+
+.farm-form .form-buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+}
+
+.farm-form .form-buttons button,
+.farm-form .form-buttons a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 11px 20px;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.farm-form .save-button {
+    border: 1px solid #287d3c;
+    background: #287d3c;
+    color: #fff;
+}
+
+.farm-form .cancel-button {
+    border: 1px solid #287d3c;
+    background: #fff;
+    color: #287d3c;
+}
+
+.farm-form .status {
+    margin-top: 12px;
+    font-size: 14px;
+    color: #355b3c;
+}
+
+.farm-form .current-location-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 16px;
+    border: 1px solid #287d3c;
+    border-radius: 9px;
+    background: #fff;
+    color: #216b35;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.farm-form .current-location-button:hover {
+    background: #e7f3e8;
+}
+
+.farm-form .gps-status {
+    margin: 10px 0 0;
+    color: #355b3c;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    .farm-form {
+        margin: 12px;
+        padding: 20px;
+    }
+}
+</style>
+
+<div class="farm-form">
+
+    <h2>{{ t.get('add_my_farm', '🌱 Add My Farm') }}</h2>
+
+    <p class="intro">
+        {{ t.get('farm_intro', 'Tell us a little about your farm so we can help you manage your crops.') }}
+    </p>
+
+    <form method="POST"
+          action="{{ url_for('fields.add_field') }}"
+          id="farm-form">
+
+        <div class="form-group">
+            <label for="name">
+                {{ t.get('farm_name_question', "What is your farm's name?") }}
+                <span class="required">*</span>
+            </label>
+
+            <input
+                type="text"
+                id="name"
+                name="name"
+                value="{{ name if name else '' }}"
+                placeholder="{{ t.get('farm_name_placeholder', 'Example: My Rice Farm') }}"
+                required
+            >
         </div>
 
-        <form method="POST" action="{{ url_for('fields.add_field') }}">
-            <!-- Field Name -->
+        <div class="location-box">
+
+            <h3>{{ t.get('farm_location_question', '📍 Where is your farm?') }}</h3>
+
             <div class="form-group">
-                <label for="name">Field Name <span class="required">*</span></label>
+                <label for="country">{{ t.get('country', 'Country') }}</label>
+
+                <select id="country" name="country" required>
+                    <option value="India" selected>{{ t.get('india', 'India') }}</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="state">
+                    {{ t.get('state_union_territory', 'State / Union Territory') }}
+                    <span class="required">*</span>
+                </label>
+
+                <select id="state" name="state" required>
+                    <option value="">{{ t.get('choose_state', 'Choose your state') }}</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="district_search">
+                    {{ t.get('search_district', 'Search your district') }}
+                    <span class="required">*</span>
+                </label>
+
                 <input
                     type="text"
-                    id="name"
-                    name="name"
-                    value="{{ name if name else '' }}"
-                    placeholder="e.g., North Meadow, Block A, Riverside Plot"
-                    required
+                    id="district_search"
+                    placeholder="{{ t.get('type_district_name', 'Type the district name') }}"
+                    autocomplete="off"
+                    disabled
                 >
-                <small class="helper-text">A memorable name to identify your plot.</small>
+
+                <select id="district" required disabled>
+                    <option value="">{{ t.get('choose_district', 'Choose your district') }}</option>
+                </select>
             </div>
 
-            <!-- Location -->
             <div class="form-group">
-                <label for="location">Location / Region <span class="required">*</span></label>
+                <label for="taluk_search">
+                    {{ t.get('search_taluk', 'Search your taluk / tehsil / mandal') }}
+                    <span class="required">*</span>
+                </label>
+
                 <input
                     type="text"
-                    id="location"
-                    name="location"
-                    value="{{ location if location else '' }}"
-                    placeholder="e.g., Mysore District, Sector 4, Karnataka"
-                    required
+                    id="taluk_search"
+                    placeholder="{{ t.get('choose_district_first', 'Choose a district first') }}"
+                    autocomplete="off"
+                    disabled
                 >
-                <small class="helper-text">City, district, or geographic coordinates.</small>
+
+                <select id="taluk" required disabled>
+                    <option value="">{{ t.get('choose_taluk', 'Choose your taluk') }}</option>
+                </select>
             </div>
 
-            <!-- Area -->
-            <div class="form-group">
-                <label for="area">Field Area (in acres) <span class="required">*</span></label>
-                <input
-                    type="number"
-                    id="area"
-                    name="area"
-                    value="{{ area if area else '1.0' }}"
-                    step="0.01"
-                    min="0.01"
-                    placeholder="e.g., 2.5"
-                    required
-                >
-                <small class="helper-text">Total cultivable land area in acres.</small>
+            <p id="location-status" class="status" role="status"
+               aria-live="polite">
+                {{ t.get('choose_state_begin', 'Choose your state to begin.') }}
+            </p>
+
+            <div class="form-group" style="margin-top: 18px; margin-bottom: 0;">
+                <label>📍 {{ t.get('current_gps_optional', 'Current GPS Location (optional)') }}</label>
+                <button type="button" id="get-current-location" class="current-location-button">
+                    📍 {{ t.get('use_current_location', 'Use My Current Location') }}
+                </button>
+                <p id="gps-status" class="gps-status" role="status" aria-live="polite">
+                    {{ t.get('gps_hint', "Select this button to allow your browser to share the device's location.") }}
+                </p>
             </div>
 
-            <!-- Crop Name -->
-            <div class="form-group">
-                <label for="crop_type">Target Crop <span class="required">*</span></label>
-                <input
-                    type="text"
-                    id="crop_type"
-                    name="crop_type"
-                    value="{{ crop_type if crop_type else '' }}"
-                    placeholder="e.g., Maize, Wheat, Paddy, Cotton, Sugarcane, Pulses"
-                    required
-                >
-                <small class="helper-text">You can also update this later using our Pl@ntNet AI camera identification.</small>
-            </div>
+        </div>
 
-            <div class="form-buttons">
-                <button type="submit" class="btn btn-primary">Create Field</button>
-                <a href="{{ url_for('dashboard.home') }}" class="btn btn-outline">Cancel</a>
-            </div>
-        </form>
-    </div>
+        <input type="hidden" id="location" name="location">
+        <input type="hidden" id="latitude" name="latitude" value="{{ latitude if latitude is defined and latitude is not none else '' }}">
+        <input type="hidden" id="longitude" name="longitude" value="{{ longitude if longitude is defined and longitude is not none else '' }}">
+
+        <div class="form-group">
+            <label for="area">
+                {{ t.get('farm_size_question', 'How big is your farm? (acres)') }}
+                <span class="required">*</span>
+            </label>
+
+            <input
+                type="number"
+                id="area"
+                name="area"
+                value="{{ area if area else '1.0' }}"
+                step="0.01"
+                min="0.01"
+                placeholder="{{ t.get('area_example', 'Example: 2') }}"
+                required
+            >
+
+            <small class="hint">
+                {{ t.get('area_hint', 'Enter the size of your farm in acres.') }}
+            </small>
+        </div>
+
+
+<div class="form-group">
+    <label for="crop_search">
+        {{ t.get('crop_question', 'Which crop are you growing?') }}
+        <span class="required">*</span>
+    </label>
+
+    <input
+        type="text"
+        id="crop_search"
+        list="crop_list"
+        placeholder="{{ t.get('search_crop', 'Search or type a crop name...') }}"
+        autocomplete="off"
+        required
+    >
+
+    <datalist id="crop_list"></datalist>
+
+    <!-- Preserve the field name expected by your Flask backend -->
+    <input
+        type="hidden"
+        id="crop_type"
+        name="crop_type"
+        value="{{ crop_type if crop_type else '' }}"
+    >
+
+    <small class="hint">
+        {{ t.get('crop_hint', 'Search for a crop or enter its name manually.') }}
+    </small>
 </div>
+
+<script>
+(() => {
+    const cropSearch = document.getElementById("crop_search");
+    const cropList = document.getElementById("crop_list");
+    const cropType = document.getElementById("crop_type");
+    const form = document.getElementById("farm-form");
+
+    // Shared Latin-to-Indic phonetic transliterator for any dynamic Indian place or crop name
+    function transliterateToIndic(text, lang) {
+        if (!text || lang === "en") return text;
+        const SCRIPTS = {
+            kn: {
+                vowels: { a:"ಅ", aa:"ಆ", i:"ಇ", ii:"ಈ", ee:"ಈ", u:"ಉ", uu:"ಊ", oo:"ಊ", e:"ಎ", ai:"ಐ", o:"ಒ", au:"ಔ", ou:"ಔ" },
+                matras: { a:"", aa:"ಾ", i:"ಿ", ii:"ೀ", ee:"ೀ", u:"ು", uu:"ೂ", oo:"ೂ", e:"ೆ", ai:"ೈ", o:"ೊ", au:"ೌ", ou:"ೌ" },
+                virama: "್", anusvara: "ಂ",
+                cons: {
+                    ksh:"ಕ್ಷ", jn:"ಜ್ಞ", chh:"ಛ", shh:"ಷ",
+                    kh:"ಖ", gh:"ಘ", ch:"ಚ", jh:"ಝ", th:"ಥ", dh:"ಧ", ph:"ಫ", bh:"ಭ", sh:"ಶ",
+                    k:"ಕ", g:"ಗ", c:"ಚ", j:"ಜ", t:"ತ", d:"ದ", n:"ನ", p:"ಪ", f:"ಫ", b:"ಬ", m:"ಮ",
+                    y:"ಯ", r:"ರ", l:"ಲ", v:"ವ", w:"ವ", s:"ಸ", h:"ಹ", z:"ಜ", q:"ಕ", x:"ಕ್ಸ"
+                }
+            },
+            te: {
+                vowels: { a:"అ", aa:"ఆ", i:"ఇ", ii:"ఈ", ee:"ఈ", u:"ఉ", uu:"ఊ", oo:"ఊ", e:"ఎ", ai:"ఐ", o:"ఒ", au:"ఔ", ou:"ఔ" },
+                matras: { a:"", aa:"ా", i:"ి", ii:"ీ", ee:"ీ", u:"ు", uu:"ూ", oo:"ూ", e:"ె", ai:"ై", o:"ొ", au:"ౌ", ou:"ౌ" },
+                virama: "్", anusvara: "ం",
+                cons: {
+                    ksh:"క్ష", jn:"జ్ఞ", chh:"ఛ", shh:"ష",
+                    kh:"ఖ", gh:"ఘ", ch:"చ", jh:"ఝ", th:"థ", dh:"ధ", ph:"ఫ", bh:"భ", sh:"శ",
+                    k:"క", g:"గ", c:"చ", j:"జ", t:"త", d:"ద", n:"న", p:"ప", f:"ఫ", b:"బ", m:"మ",
+                    y:"య", r:"ర", l:"ల", v:"వ", w:"వ", s:"స", h:"హ", z:"జ", q:"క", x:"క్స"
+                }
+            },
+            hi: {
+                vowels: { a:"अ", aa:"आ", i:"इ", ii:"ई", ee:"ई", u:"उ", uu:"ऊ", oo:"ऊ", e:"ए", ai:"ऐ", o:"ओ", au:"औ", ou:"औ" },
+                matras: { a:"", aa:"ा", i:"ि", ii:"ी", ee:"ी", u:"ु", uu:"ू", oo:"ू", e:"े", ai:"ै", o:"ो", au:"ौ", ou:"ौ" },
+                virama: "्", anusvara: "ं",
+                cons: {
+                    ksh:"क्ष", jn:"ज्ञ", chh:"छ", shh:"ष",
+                    kh:"ख", gh:"घ", ch:"च", jh:"झ", th:"थ", dh:"ध", ph:"फ", bh:"भ", sh:"श",
+                    k:"क", g:"ग", c:"च", j:"ज", t:"त", d:"द", n:"न", p:"प", f:"फ", b:"ब", m:"म",
+                    y:"य", r:"र", l:"ल", v:"व", w:"व", s:"स", h:"ह", z:"ज़", q:"क", x:"क्स"
+                }
+            }
+        };
+        const cfg = SCRIPTS[lang];
+        if (!cfg) return text;
+        const vKeys = ["aa", "ii", "ee", "uu", "oo", "ai", "au", "ou", "a", "i", "u", "e", "o"];
+        const cKeys = ["ksh", "chh", "shh", "jn", "kh", "gh", "ch", "jh", "th", "dh", "ph", "bh", "sh",
+                       "k", "g", "c", "j", "t", "d", "n", "p", "f", "b", "m", "y", "r", "l", "v", "w", "s", "h", "z", "q", "x"];
+
+        function transWord(raw) {
+            const w = raw.toLowerCase();
+            if (!/[a-z]/.test(w)) return raw;
+            let out = "";
+            let idx = 0;
+            while (idx < w.length) {
+                const ch = w[idx];
+                if (!/[a-z]/.test(ch)) { out += raw[idx]; idx++; continue; }
+                let matchedC = null;
+                for (const ck of cKeys) {
+                    if (w.startsWith(ck, idx)) { matchedC = ck; break; }
+                }
+                if (matchedC) {
+                    // Nasal n/m before non-nasal consonant -> anusvara when preceded by vowel
+                    if ((matchedC === "n" || matchedC === "m") && idx > 0 && idx + 1 < w.length && /[bcdfghjklpqrstvwxyz]/.test(w[idx + 1]) && w[idx + 1] !== "n" && w[idx + 1] !== "m" && /[aeiou]/.test(w[idx - 1])) {
+                        out += cfg.anusvara;
+                        idx += 1;
+                        continue;
+                    }
+                    out += cfg.cons[matchedC];
+                    idx += matchedC.length;
+                    let matchedV = null;
+                    for (const vk of vKeys) {
+                        if (w.startsWith(vk, idx)) { matchedV = vk; break; }
+                    }
+                    if (matchedV) {
+                        out += cfg.matras[matchedV];
+                        idx += matchedV.length;
+                    } else if (idx < w.length && /[a-z]/.test(w[idx])) {
+                        out += cfg.virama;
+                    } else if (lang !== "hi") {
+                        out += cfg.virama;
+                    }
+                    continue;
+                }
+                let matchedV = null;
+                for (const vk of vKeys) {
+                    if (w.startsWith(vk, idx)) { matchedV = vk; break; }
+                }
+                if (matchedV) {
+                    out += cfg.vowels[matchedV];
+                    idx += matchedV.length;
+                } else {
+                    idx++;
+                }
+            }
+            return out;
+        }
+
+        return text.split(/(\s+|[,/-]+|\(|\))/).map(part => /^[A-Za-z]+$/.test(part) ? transWord(part) : part).join("");
+    }
+    window.__transliterateToIndic = transliterateToIndic;
+
+    // Display names are localized, while the hidden crop_type keeps the
+    // canonical English value expected by the existing Flask backend.
+    const CROP_NAMES = {
+        hi: {
+            "Rice":"धान", "Wheat":"गेहूँ", "Maize":"मक्का", "Corn":"मक्का", "Barley":"जौ", "Oats":"जई",
+            "Sorghum":"ज्वार", "Millet":"बाजरा", "Pearl Millet":"बाजरा", "Finger Millet":"रागी",
+            "Foxtail Millet":"कंगनी", "Soybean":"सोयाबीन", "Groundnut":"मूंगफली", "Peanut":"मूंगफली",
+            "Sesame":"तिल", "Mustard":"सरसों", "Sunflower":"सूरजमुखी", "Tomato":"टमाटर", "Potato":"आलू",
+            "Sweet Potato":"शकरकंद", "Onion":"प्याज़", "Garlic":"लहसुन", "Carrot":"गाजर", "Radish":"मूली",
+            "Turnip":"शलजम", "Beetroot":"चुकंदर", "Cabbage":"पत्तागोभी", "Cauliflower":"फूलगोभी",
+            "Broccoli":"ब्रोकली", "Spinach":"पालक", "Lettuce":"सलाद पत्ता", "Okra":"भिंडी",
+            "Eggplant":"बैंगन", "Brinjal":"बैंगन", "Chilli":"मिर्च", "Bell Pepper":"शिमला मिर्च",
+            "Capsicum":"शिमला मिर्च", "Cucumber":"खीरा", "Pumpkin":"कद्दू", "Bottle Gourd":"लौकी",
+            "Bitter Gourd":"करेला", "Ridge Gourd":"तोरई", "Bengal Gram":"चना", "Chickpea":"चना",
+            "Pigeon Pea":"अरहर", "Red Gram":"अरहर", "Black Gram":"उड़द", "Green Gram":"मूंग",
+            "Lentil":"मसूर", "Pea":"मटर", "Cowpea":"लोबिया", "Kidney Bean":"राजमा",
+            "Sugarcane":"गन्ना", "Cotton":"कपास", "Jute":"जूट", "Tobacco":"तंबाकू", "Tea":"चाय",
+            "Coffee":"कॉफ़ी", "Rubber":"रबर", "Apple":"सेब", "Banana":"केला", "Mango":"आम",
+            "Orange":"संतरा", "Lemon":"नींबू", "Lime":"नींबू", "Grapes":"अंगूर", "Watermelon":"तरबूज",
+            "Muskmelon":"खरबूजा", "Papaya":"पपीता", "Pineapple":"अनानास", "Guava":"अमरूद",
+            "Pomegranate":"अनार", "Pear":"नाशपाती", "Peach":"आड़ू", "Plum":"आलूबुखारा",
+            "Cherry":"चेरी", "Strawberry":"स्ट्रॉबेरी", "Kiwi":"कीवी", "Fig":"अंजीर",
+            "Jackfruit":"कटहल", "Lychee":"लीची", "Custard Apple":"शरीफा", "Amla":"आंवला",
+            "Tamarind":"इमली", "Coconut":"नारियल", "Cashew":"काजू", "Almond":"बादाम",
+            "Walnut":"अखरोट", "Pistachio":"पिस्ता", "Turmeric":"हल्दी", "Ginger":"अदरक",
+            "Black Pepper":"काली मिर्च", "Cardamom":"इलायची", "Clove":"लौंग", "Cinnamon":"दालचीनी",
+            "Coriander":"धनिया", "Cumin":"जीरा", "Fennel":"सौंफ", "Fenugreek":"मेथी", "Mint":"पुदीना",
+            "Basil":"तुलसी", "Holy Basil":"तुलसी", "Neem":"नीम", "Moringa":"सहजन", "Drumstick":"सहजन",
+            "Rose":"गुलाब", "Jasmine":"चमेली", "Marigold":"गेंदा", "Hibiscus":"गुड़हल",
+            "Bamboo":"बांस", "Other":"अन्य"
+        },
+        kn: {
+            "Rice":"ಭತ್ತ", "Wheat":"ಗೋಧಿ", "Maize":"ಮೆಕ್ಕೆಜೋಳ", "Corn":"ಮೆಕ್ಕೆಜೋಳ", "Barley":"ಬಾರ್ಲಿ", "Oats":"ಓಟ್ಸ್",
+            "Sorghum":"ಜೋಳ", "Millet":"ಸಜ್ಜೆ", "Pearl Millet":"ಸಜ್ಜೆ", "Finger Millet":"ರಾಗಿ",
+            "Foxtail Millet":"ನವಣೆ", "Soybean":"ಸೋಯಾಬೀನ್", "Groundnut":"ಕಡಲೆಕಾಯಿ", "Peanut":"ಕಡಲೆಕಾಯಿ",
+            "Sesame":"ಎಳ್ಳು", "Mustard":"ಸಾಸಿವೆ", "Sunflower":"ಸೂರ್ಯಕಾಂತಿ", "Tomato":"ಟೊಮೇಟೊ", "Potato":"ಆಲೂಗಡ್ಡೆ",
+            "Sweet Potato":"ಗೆಣಸು", "Onion":"ಈರುಳ್ಳಿ", "Garlic":"ಬೆಳ್ಳುಳ್ಳಿ", "Carrot":"ಕ್ಯಾರೆಟ್", "Radish":"ಮೂಲಂಗಿ",
+            "Turnip":"ಟರ್ನಿಪ್", "Beetroot":"ಬೀಟ್‌ರೂಟ್", "Cabbage":"ಎಲೆಕೋಸು", "Cauliflower":"ಹೂಕೋಸು",
+            "Broccoli":"ಬ್ರೊಕೊಲಿ", "Spinach":"ಪಾಲಕ್ ಸೊಪ್ಪು", "Lettuce":"ಲೆಟಿಸ್", "Okra":"ಬೆಂಡೆಕಾಯಿ",
+            "Eggplant":"ಬದನೆಕಾಯಿ", "Brinjal":"ಬದನೆಕಾಯಿ", "Chilli":"ಮೆಣಸಿನಕಾಯಿ", "Bell Pepper":"ದೊಣ್ಣೆ ಮೆಣಸಿನಕಾಯಿ",
+            "Capsicum":"ದೊಣ್ಣೆ ಮೆಣಸಿನಕಾಯಿ", "Cucumber":"ಸೌತೆಕಾಯಿ", "Pumpkin":"ಕುಂಬಳಕಾಯಿ", "Bottle Gourd":"ಸೋರೆಕಾಯಿ",
+            "Bitter Gourd":"ಹಾಗಲಕಾಯಿ", "Ridge Gourd":"ಹೀರೆಕಾಯಿ", "Bengal Gram":"ಕಡಲೆ", "Chickpea":"ಕಡಲೆ",
+            "Pigeon Pea":"ತೊಗರಿ", "Red Gram":"ತೊಗರಿ", "Black Gram":"ಉದ್ದಿನ ಬೇಳೆ", "Green Gram":"ಹೆಸರುಕಾಳು",
+            "Lentil":"ಮಸೂರ ಬೇಳೆ", "Pea":"ಬಟಾಣಿ", "Cowpea":"ಅಲಸಂದೆ", "Kidney Bean":"ರಾಜ್ಮಾ",
+            "Sugarcane":"ಕಬ್ಬು", "Cotton":"ಹತ್ತಿ", "Jute":"ಸೆಣಬು", "Tobacco":"ತಂಬಾಕು", "Tea":"ಚಹಾ",
+            "Coffee":"ಕಾಫಿ", "Rubber":"ರಬ್ಬರ್", "Apple":"ಸೇಬು", "Banana":"ಬಾಳೆಹಣ್ಣು", "Mango":"ಮಾವು",
+            "Orange":"ಕಿತ್ತಳೆ", "Lemon":"ನಿಂಬೆಹಣ್ಣು", "Lime":"ನಿಂಬೆಹಣ್ಣು", "Grapes":"ದ್ರಾಕ್ಷಿ", "Watermelon":"ಕಲ್ಲಂಗಡಿ",
+            "Muskmelon":"ಕರ್ಬೂಜ", "Papaya":"ಪಪ್ಪಾಯಿ", "Pineapple":"ಅನಾನಸ್", "Guava":"ಸೀಬೆಹಣ್ಣು",
+            "Pomegranate":"ದಾಳಿಂಬೆ", "Pear":"ಪೇರು ಹಣ್ಣು", "Peach":"ಪೀಚ್", "Plum":"ಪ್ಲಮ್",
+            "Cherry":"ಚೆರ್ರಿ", "Strawberry":"ಸ್ಟ್ರಾಬೆರಿ", "Kiwi":"ಕಿವಿ", "Fig":"ಅಂಜೂರ",
+            "Jackfruit":"ಹಲಸಿನ ಹಣ್ಣು", "Lychee":"ಲಿಚ್ಚಿ", "Custard Apple":"ಸೀತಾಫಲ", "Amla":"ನೆಲ್ಲಿಕಾಯಿ",
+            "Tamarind":"ಹುಣಸೆ", "Coconut":"ತೆಂಗಿನಕಾಯಿ", "Cashew":"ಗೋಡಂಬಿ", "Almond":"ಬಾದಾಮಿ",
+            "Walnut":"ಅಕ್ರೋಟು", "Pistachio":"ಪಿಸ್ತಾ", "Turmeric":"ಅರಿಶಿನ", "Ginger":"ಶುಂಠಿ",
+            "Black Pepper":"ಕರಿಮೆಣಸು", "Cardamom":"ಏಲಕ್ಕಿ", "Clove":"ಲವಂಗ", "Cinnamon":"ದಾಲ್ಚಿನ್ನಿ",
+            "Coriander":"ಕೊತ್ತಂಬರಿ", "Cumin":"ಜೀರಿಗೆ", "Fennel":"ಸೋಂಪು", "Fenugreek":"ಮೆಂತ್ಯೆ", "Mint":"ಪುದೀನ",
+            "Basil":"ತುಳಸಿ", "Holy Basil":"ತುಳಸಿ", "Neem":"ಬೇವು", "Moringa":"ನುಗ್ಗೆಕಾಯಿ", "Drumstick":"ನುಗ್ಗೆಕಾಯಿ",
+            "Rose":"ಗುಲಾಬಿ", "Jasmine":"ಮಲ್ಲಿಗೆ", "Marigold":"ಚೆಂಡು ಹೂವು", "Hibiscus":"ದಾಸವಾಳ",
+            "Bamboo":"ಬಿದಿರು", "Other":"ಇತರೆ"
+        },
+        te: {
+            "Rice":"వరి", "Wheat":"గోధుమ", "Maize":"మొక్కజొన్న", "Corn":"మొక్కజొన్న", "Barley":"బార్లీ", "Oats":"ఓట్స్",
+            "Sorghum":"జొన్న", "Millet":"సజ్జలు", "Pearl Millet":"సజ్జలు", "Finger Millet":"రాగులు",
+            "Foxtail Millet":"కొర్రలు", "Soybean":"సోయాబీన్", "Groundnut":"వేరుశనగ", "Peanut":"వేరుశనగ",
+            "Sesame":"నువ్వులు", "Mustard":"ఆవాలు", "Sunflower":"పొద్దుతిరుగుడు", "Tomato":"టమాటా", "Potato":"బంగాళాదుంప",
+            "Sweet Potato":"చిలగడదుంప", "Onion":"ఉల్లిపాయ", "Garlic":"వెల్లుల్లి", "Carrot":"క్యారెట్", "Radish":"ముల్లంగి",
+            "Turnip":"టర్నిప్", "Beetroot":"బీట్‌రూట్", "Cabbage":"క్యాబేజీ", "Cauliflower":"కాలీఫ్లవర్",
+            "Broccoli":"బ్రోకలీ", "Spinach":"పాలకూర", "Lettuce":"లెట్యూస్", "Okra":"బెండకాయ",
+            "Eggplant":"వంకాయ", "Brinjal":"వంకాయ", "Chilli":"మిరపకాయ", "Bell Pepper":"క్యాప్సికమ్",
+            "Capsicum":"క్యాప్సికమ్", "Cucumber":"దోసకాయ", "Pumpkin":"గుమ్మడికాయ", "Bottle Gourd":"సొరకాయ",
+            "Bitter Gourd":"కాకరకాయ", "Ridge Gourd":"బీరకాయ", "Bengal Gram":"శనగలు", "Chickpea":"శనగలు",
+            "Pigeon Pea":"కందులు", "Red Gram":"కందులు", "Black Gram":"మినుములు", "Green Gram":"పెసలు",
+            "Lentil":"మసూర పప్పు", "Pea":"బఠాణీలు", "Cowpea":"అలసందలు", "Kidney Bean":"రాజ్మా",
+            "Sugarcane":"చెరకు", "Cotton":"పత్తి", "Jute":"జనపనార", "Tobacco":"పొగాకు", "Tea":"తేయాకు",
+            "Coffee":"కాఫీ", "Rubber":"రబ్బరు", "Apple":"ఆపిల్", "Banana":"అరటిపండు", "Mango":"మామిడి",
+            "Orange":"నారింజ", "Lemon":"నిమ్మకాయ", "Lime":"నిమ్మకాయ", "Grapes":"ద్రాక్ష", "Watermelon":"పుచ్చకాయ",
+            "Muskmelon":"కర్బూజా", "Papaya":"బొప్పాయి", "Pineapple":"అనాసపండు", "Guava":"జామ",
+            "Pomegranate":"దానిమ్మ", "Pear":"బేరిపండు", "Peach":"పీచ్", "Plum":"ప్లమ్",
+            "Cherry":"చెర్రీ", "Strawberry":"స్ట్రాబెర్రీ", "Kiwi":"కివి", "Fig":"అత్తిపండు",
+            "Jackfruit":"పనసపండు", "Lychee":"లీచీ", "Custard Apple":"సీతాఫలం", "Amla":"ఉసిరి",
+            "Tamarind":"చింతపండు", "Coconut":"కొబ్బరి", "Cashew":"జీడిపప్పు", "Almond":"బాదం",
+            "Walnut":"వాల్‌నట్", "Pistachio":"పిస్తా", "Turmeric":"పసుపు", "Ginger":"అల్లం",
+            "Black Pepper":"మిరియాలు", "Cardamom":"యాలకులు", "Clove":"లవంగం", "Cinnamon":"దాల్చిన చెక్క",
+            "Coriander":"కొత్తిమీర", "Cumin":"జీలకర్ర", "Fennel":"సోంపు", "Fenugreek":"మెంతులు", "Mint":"పుదీనా",
+            "Basil":"తులసి", "Holy Basil":"తులసి", "Neem":"వేప", "Moringa":"మునగ", "Drumstick":"మునగకాయ",
+            "Rose":"గులాబీ", "Jasmine":"మల్లెపూవు", "Marigold":"బంతిపూవు", "Hibiscus":"మందార",
+            "Bamboo":"వెదురు", "Other":"ఇతర"
+        }
+    };
+    const CURRENT_LANG = {{ current_language|tojson }};
+    const langCropNames = CROP_NAMES[CURRENT_LANG] || {};
+
+    const crops = [
+        "Rice", "Wheat", "Maize", "Corn", "Barley", "Oats",
+        "Rye", "Sorghum", "Millet", "Pearl Millet", "Finger Millet",
+        "Foxtail Millet", "Proso Millet", "Buckwheat", "Quinoa",
+        "Amaranth", "Triticale", "Teff", "Spelt",
+
+        "Tomato", "Potato", "Sweet Potato", "Cassava", "Yam",
+        "Onion", "Garlic", "Shallot", "Carrot", "Radish",
+        "Turnip", "Beetroot", "Sugar Beet", "Cabbage", "Cauliflower",
+        "Broccoli", "Kale", "Spinach", "Lettuce", "Celery",
+        "Asparagus", "Artichoke", "Brussels Sprouts", "Kohlrabi",
+        "Bok Choy", "Okra", "Eggplant", "Brinjal", "Chilli",
+        "Bell Pepper", "Capsicum", "Cucumber", "Pumpkin", "Squash",
+        "Zucchini", "Bottle Gourd", "Bitter Gourd", "Ridge Gourd",
+        "Snake Gourd", "Ash Gourd", "Pointed Gourd", "Ivy Gourd",
+        "Bengal Gram", "Chickpea", "Pigeon Pea", "Red Gram",
+        "Black Gram", "Green Gram", "Lentil", "Pea", "Cowpea",
+        "Kidney Bean", "Soybean", "Groundnut", "Peanut", "Sesame",
+        "Mustard", "Sunflower", "Linseed", "Flax", "Safflower",
+        "Castor", "Rapeseed", "Canola", "Niger Seed",
+
+        "Sugarcane", "Cotton", "Jute", "Kenaf", "Tobacco",
+        "Tea", "Coffee", "Cocoa", "Rubber", "Hemp", "Sisal",
+        "Indigo", "Oil Palm", "Coconut", "Arecanut", "Betel Leaf",
+
+        "Apple", "Banana", "Mango", "Orange", "Lemon", "Lime",
+        "Sweet Lime", "Grapefruit", "Mandarin", "Grapes",
+        "Watermelon", "Muskmelon", "Papaya", "Pineapple",
+        "Guava", "Pomegranate", "Pear", "Peach", "Plum",
+        "Apricot", "Cherry", "Strawberry", "Blueberry", "Raspberry",
+        "Blackberry", "Cranberry", "Kiwi", "Avocado", "Olive",
+        "Fig", "Date Palm", "Jackfruit", "Breadfruit", "Lychee",
+        "Litchi", "Longan", "Dragon Fruit", "Passion Fruit",
+        "Custard Apple", "Sapota", "Chikoo", "Amla", "Indian Gooseberry",
+        "Jamun", "Wood Apple", "Bael", "Tamarind", "Star Fruit",
+        "Persimmon", "Durian", "Mangosteen", "Rambutan", "Soursop",
+        "Coconut", "Cashew", "Almond", "Walnut", "Pistachio",
+        "Hazelnut", "Macadamia", "Pecan", "Brazil Nut",
+
+        "Turmeric", "Ginger", "Black Pepper", "Cardamom",
+        "Clove", "Cinnamon", "Nutmeg", "Saffron", "Cumin",
+        "Coriander", "Fennel", "Fenugreek", "Carom", "Ajwain",
+        "Dill", "Anise", "Vanilla", "Garlic Chives",
+
+        "Alfalfa", "Clover", "Lucerne", "Fodder Maize",
+        "Napier Grass", "Berseem", "Rhodes Grass", "Timothy Grass",
+
+        "Bamboo", "Eucalyptus", "Teak", "Sandalwood", "Rosewood",
+        "Poplar", "Willow", "Pine", "Cedar", "Mahogany",
+        "Acacia", "Neem", "Moringa", "Babul",
+
+        "Rose", "Jasmine", "Marigold", "Chrysanthemum",
+        "Hibiscus", "Lavender", "Tulip", "Orchid", "Lily",
+        "Gerbera", "Carnation", "Dahlia", "Sunflower (Ornamental)",
+        "Bougainvillea", "Jute Mallow", "Lemongrass", "Citronella",
+        "Mint", "Basil", "Holy Basil", "Coriander Leaves",
+        "Parsley", "Thyme", "Rosemary", "Oregano", "Sage",
+
+        "Colocasia", "Taro", "Arrowroot", "Yacon", "Jicama",
+        "Chayote", "Kangkong", "Water Spinach", "Amaranth Leaves",
+        "Drumstick", "Cluster Beans", "French Beans", "Snow Peas",
+        "Sugar Snap Peas", "Fava Beans", "Lima Beans", "Mung Beans",
+        "Adzuki Beans", "Black-Eyed Peas",
+
+        "Kodo Millet", "Barnyard Millet", "Little Millet",
+        "Job's Tears", "Fonio", "Wild Rice",
+
+        "Other"
+    ];
+
+    // Remove duplicates and sort alphabetically.
+    const uniqueCrops = [...new Set(crops)]
+        .sort((a, b) => a.localeCompare(b));
+
+    const localizedToCanonical = new Map();
+    uniqueCrops.forEach(crop => {
+        const displayName = langCropNames[crop] || transliterateToIndic(crop, CURRENT_LANG);
+        const option = document.createElement("option");
+        option.value = displayName;
+        cropList.appendChild(option);
+        localizedToCanonical.set(displayName.toLocaleLowerCase(), crop);
+        localizedToCanonical.set(crop.toLocaleLowerCase(), crop);
+    });
+
+    // Keep saved/backend crop values canonical in English.
+    if (cropType.value) {
+        cropSearch.value = langCropNames[cropType.value] || transliterateToIndic(cropType.value, CURRENT_LANG);
+    }
+
+    cropSearch.addEventListener("input", () => {
+        const entered = cropSearch.value.trim();
+        cropType.value = localizedToCanonical.get(entered.toLocaleLowerCase()) || entered;
+    });
+
+    form.addEventListener("submit", event => {
+        const value = cropSearch.value.trim();
+
+        if (!value) {
+            event.preventDefault();
+            cropSearch.focus();
+            return;
+        }
+
+        cropType.value = localizedToCanonical.get(value.toLocaleLowerCase()) || value;
+    });
+})();
+</script>
+
+
+        <div class="form-buttons">
+            <button type="submit" class="save-button">
+                {{ t.get('save_my_farm', 'Save My Farm') }}
+            </button>
+
+            <a href="{{ url_for('dashboard.home') }}"
+               class="cancel-button">
+                {{ t.get('cancel', 'Cancel') }}
+            </a>
+        </div>
+
+    </form>
+</div>
+
+<script>
+(() => {
+
+    const CURRENT_LANG = {{ current_language|tojson }};
+    const UI_TEXT = {
+      en: {
+        chooseState:"Choose your state", statesLoaded:"States loaded. Choose your state.",
+        chooseStateContinue:"Choose your state to continue.", statesService:"States are available. Connect to the location service to load districts.",
+        loadingDistricts:"Loading districts...", chooseDistrictFirst:"Choose a district first",
+        chooseDistrict:"Choose your district", chooseStateFirst:"Choose your state first.",
+        districtUnavailable:"District service unavailable",
+        districtLoadFailed:"The state is selected, but district data could not be loaded. Check your internet connection.",
+        typeDistrict:"Type your district name, then select it from the list.",
+        noDistricts:"No districts returned. Check the location service.", districtsUnavailable:"Districts unavailable",
+        couldNotDistricts:"Could not load districts. Check your connection.", loadingTaluks:"Loading taluks...",
+        chooseTaluk:"Choose your taluk", chooseTalukFirst:"Choose a district first",
+        chooseDistrictFirstMsg:"Choose your district first.",
+        typeTaluk:"Type your taluk name, then select it from the list.",
+        noTaluks:"No taluks returned for this district.", taluksUnavailable:"Taluks unavailable",
+        couldNotTaluks:"Could not load taluks. Check your connection.", noMatches:"No matching results",
+        submitLocation:"Please select a state, district, and taluk from the lists. If districts do not load, check your internet connection."
+      },
+      hi: {
+        chooseState:"राज्य चुनें", statesLoaded:"राज्य लोड हो गए हैं। अपना राज्य चुनें।",
+        chooseStateContinue:"आगे बढ़ने के लिए अपना राज्य चुनें।", statesService:"राज्य उपलब्ध हैं। जिले लोड करने के लिए स्थान सेवा से जुड़ें।",
+        loadingDistricts:"जिले लोड हो रहे हैं...", chooseDistrictFirst:"पहले एक जिला चुनें",
+        chooseDistrict:"अपना जिला चुनें", chooseStateFirst:"पहले अपना राज्य चुनें।",
+        districtUnavailable:"जिला सेवा उपलब्ध नहीं है",
+        districtLoadFailed:"राज्य चुना गया है, लेकिन जिले लोड नहीं हो सके। अपना इंटरनेट कनेक्शन जाँचें।",
+        typeDistrict:"जिले का नाम लिखें, फिर सूची से चुनें।",
+        noDistricts:"कोई जिला नहीं मिला। स्थान सेवा जाँचें।", districtsUnavailable:"जिले उपलब्ध नहीं हैं",
+        couldNotDistricts:"जिले लोड नहीं हो सके। अपना कनेक्शन जाँचें।", loadingTaluks:"तालुक लोड हो रहे हैं...",
+        chooseTaluk:"अपना तालुक चुनें", chooseTalukFirst:"पहले एक जिला चुनें",
+        chooseDistrictFirstMsg:"पहले अपना जिला चुनें।",
+        typeTaluk:"तालुक का नाम लिखें, फिर सूची से चुनें।",
+        noTaluks:"इस जिले के लिए कोई तालुक नहीं मिला।", taluksUnavailable:"तालुक उपलब्ध नहीं हैं",
+        couldNotTaluks:"तालुक लोड नहीं हो सके। अपना कनेक्शन जाँचें।", noMatches:"कोई मेल खाता परिणाम नहीं",
+        submitLocation:"सूची से राज्य, जिला और तालुक चुनें। यदि जिले लोड नहीं होते हैं, तो इंटरनेट कनेक्शन जाँचें।"
+      },
+      kn: {
+        chooseState:"ರಾಜ್ಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ", statesLoaded:"ರಾಜ್ಯಗಳು ಲೋಡ್ ಆಗಿವೆ. ನಿಮ್ಮ ರಾಜ್ಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+        chooseStateContinue:"ಮುಂದುವರಿಯಲು ನಿಮ್ಮ ರಾಜ್ಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ.", statesService:"ರಾಜ್ಯಗಳು ಲಭ್ಯವಿವೆ. ಜಿಲ್ಲೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸ್ಥಳ ಸೇವೆಗೆ ಸಂಪರ್ಕಿಸಿ.",
+        loadingDistricts:"ಜಿಲ್ಲೆಗಳು ಲೋಡ್ ಆಗುತ್ತಿವೆ...", chooseDistrictFirst:"ಮೊದಲು ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        chooseDistrict:"ನಿಮ್ಮ ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ", chooseStateFirst:"ಮೊದಲು ನಿಮ್ಮ ರಾಜ್ಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+        districtUnavailable:"ಜಿಲ್ಲಾ ಸೇವೆ ಲಭ್ಯವಿಲ್ಲ",
+        districtLoadFailed:"ರಾಜ್ಯ ಆಯ್ಕೆಯಾಗಿದೆ, ಆದರೆ ಜಿಲ್ಲೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ.",
+        typeDistrict:"ಜಿಲ್ಲೆಯ ಹೆಸರನ್ನು ಟೈಪ್ ಮಾಡಿ, ನಂತರ ಪಟ್ಟಿಯಿಂದ ಆಯ್ಕೆಮಾಡಿ.",
+        noDistricts:"ಯಾವುದೇ ಜಿಲ್ಲೆಗಳು ಸಿಗಲಿಲ್ಲ. ಸ್ಥಳ ಸೇವೆಯನ್ನು ಪರಿಶೀಲಿಸಿ.", districtsUnavailable:"ಜಿಲ್ಲೆಗಳು ಲಭ್ಯವಿಲ್ಲ",
+        couldNotDistricts:"ಜಿಲ್ಲೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ.", loadingTaluks:"ತಾಲೂಕುಗಳು ಲೋಡ್ ಆಗುತ್ತಿವೆ...",
+        chooseTaluk:"ನಿಮ್ಮ ತಾಲೂಕನ್ನು ಆಯ್ಕೆಮಾಡಿ", chooseTalukFirst:"ಮೊದಲು ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        chooseDistrictFirstMsg:"ಮೊದಲು ನಿಮ್ಮ ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+        typeTaluk:"ತಾಲೂಕಿನ ಹೆಸರನ್ನು ಟೈಪ್ ಮಾಡಿ, ನಂತರ ಪಟ್ಟಿಯಿಂದ ಆಯ್ಕೆಮಾಡಿ.",
+        noTaluks:"ಈ ಜಿಲ್ಲೆಗೆ ತಾಲೂಕುಗಳು ಸಿಗಲಿಲ್ಲ.", taluksUnavailable:"ತಾಲೂಕುಗಳು ಲಭ್ಯವಿಲ್ಲ",
+        couldNotTaluks:"ತಾಲೂಕುಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ.", noMatches:"ಹೊಂದಾಣಿಕೆಯ ಫಲಿತಾಂಶಗಳಿಲ್ಲ",
+        submitLocation:"ಪಟ್ಟಿಯಿಂದ ರಾಜ್ಯ, ಜಿಲ್ಲೆ ಮತ್ತು ತಾಲೂಕನ್ನು ಆಯ್ಕೆಮಾಡಿ. ಜಿಲ್ಲೆಗಳು ಲೋಡ್ ಆಗದಿದ್ದರೆ ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ."
+      },
+      te: {
+        chooseState:"రాష్ట్రాన్ని ఎంచుకోండి", statesLoaded:"రాష్ట్రాలు లోడ్ అయ్యాయి. మీ రాష్ట్రాన్ని ఎంచుకోండి.",
+        chooseStateContinue:"కొనసాగడానికి మీ రాష్ట్రాన్ని ఎంచుకోండి.", statesService:"రాష్ట్రాలు అందుబాటులో ఉన్నాయి. జిల్లాలను లోడ్ చేయడానికి లొకేషన్ సేవకు కనెక్ట్ అవ్వండి.",
+        loadingDistricts:"జిల్లాలు లోడ్ అవుతున్నాయి...", chooseDistrictFirst:"ముందుగా జిల్లాను ఎంచుకోండి",
+        chooseDistrict:"మీ జిల్లాను ఎంచుకోండి", chooseStateFirst:"ముందుగా మీ రాష్ట్రాన్ని ఎంచుకోండి.",
+        districtUnavailable:"జిల్లా సేవ అందుబాటులో లేదు",
+        districtLoadFailed:"రాష్ట్రం ఎంచుకున్నారు, కానీ జిల్లాలు లోడ్ కాలేదు. ఇంటర్నెట్ కనెక్షన్‌ను తనిఖీ చేయండి.",
+        typeDistrict:"జిల్లా పేరును టైప్ చేసి, జాబితా నుండి ఎంచుకోండి.",
+        noDistricts:"జిల్లాలు కనబడలేదు. లొకేషన్ సేవను తనిఖీ చేయండి.", districtsUnavailable:"జిల్లాలు అందుబాటులో లేవు",
+        couldNotDistricts:"జిల్లాలు లోడ్ కాలేదు. కనెక్షన్‌ను తనిఖీ చేయండి.", loadingTaluks:"తాలూకాలు లోడ్ అవుతున్నాయి...",
+        chooseTaluk:"మీ తాలూకాను ఎంచుకోండి", chooseTalukFirst:"ముందుగా జిల్లాను ఎంచుకోండి",
+        chooseDistrictFirstMsg:"ముందుగా మీ జిల్లాను ఎంచుకోండి.",
+        typeTaluk:"తాలూకా పేరును టైప్ చేసి, జాబితా నుండి ఎంచుకోండి.",
+        noTaluks:"ఈ జిల్లాకు తాలూకాలు లేవు.", taluksUnavailable:"తాలూకాలు అందుబాటులో లేవు",
+        couldNotTaluks:"తాలూకాలు లోడ్ కాలేదు. కనెక్షన్‌ను తనిఖీ చేయండి.", noMatches:"సరిపోలిన ఫలితాలు లేవు",
+        submitLocation:"జాబితాల నుండి రాష్ట్రం, జిల్లా, తాలూకాను ఎంచుకోండి. జిల్లాలు లోడ్ కాకపోతే ఇంటర్నెట్ కనెక్షన్‌ను తనిఖీ చేయండి."
+      }
+    };
+    const tr = key => (UI_TEXT[CURRENT_LANG] || UI_TEXT.en)[key] || UI_TEXT.en[key] || key;
+
+    const API = "https://lgd-json-api.vercel.app/api";
+
+    const stateSelect = document.getElementById("state");
+    const districtSearch = document.getElementById("district_search");
+    const districtSelect = document.getElementById("district");
+    const talukSearch = document.getElementById("taluk_search");
+    const talukSelect = document.getElementById("taluk");
+    const locationInput = document.getElementById("location");
+    const status = document.getElementById("location-status");
+    const form = document.getElementById("farm-form");
+
+    let districts = [];
+    let taluks = [];
+    let selectedDistrict = null;
+    let selectedTaluk = null;
+
+    const STATE_NAMES = {
+        hi: {"Andhra Pradesh":"आंध्र प्रदेश", "Arunachal Pradesh":"अरुणाचल प्रदेश", "Assam":"असम", "Bihar":"बिहार", "Chhattisgarh":"छत्तीसगढ़", "Goa":"गोवा", "Gujarat":"गुजरात", "Haryana":"हरियाणा", "Himachal Pradesh":"हिमाचल प्रदेश", "Jharkhand":"झारखंड", "Karnataka":"कर्नाटक", "Kerala":"केरल", "Madhya Pradesh":"मध्य प्रदेश", "Maharashtra":"महाराष्ट्र", "Manipur":"मणिपुर", "Meghalaya":"मेघालय", "Mizoram":"मिज़ोरम", "Nagaland":"नागालैंड", "Odisha":"ओडिशा", "Punjab":"पंजाब", "Rajasthan":"राजस्थान", "Sikkim":"सिक्किम", "Tamil Nadu":"तमिलनाडु", "Telangana":"तेलंगाना", "Tripura":"त्रिपुरा", "Uttar Pradesh":"उत्तर प्रदेश", "Uttarakhand":"उत्तराखंड", "West Bengal":"पश्चिम बंगाल", "Delhi":"दिल्ली", "Puducherry":"पुडुचेरी", "Andaman and Nicobar Islands":"अंडमान और निकोबार द्वीपसमूह", "Chandigarh":"चंडीगढ़", "Dadra and Nagar Haveli and Daman and Diu":"दादरा और नगर हवेली और दमन और दीव", "Jammu and Kashmir":"जम्मू और कश्मीर", "Ladakh":"लद्दाख", "Lakshadweep":"लक्षद्वीप"},
+        kn: {"Andhra Pradesh":"ಆಂಧ್ರ ಪ್ರದೇಶ", "Arunachal Pradesh":"ಅರುಣಾಚಲ ಪ್ರದೇಶ", "Assam":"ಅಸ್ಸಾಂ", "Bihar":"ಬಿಹಾರ", "Chhattisgarh":"ಛತ್ತೀಸ್‌ಗಢ", "Goa":"ಗೋವಾ", "Gujarat":"ಗುಜರಾತ್", "Haryana":"ಹರಿಯಾಣ", "Himachal Pradesh":"ಹಿಮಾಚಲ ಪ್ರದೇಶ", "Jharkhand":"ಜಾರ್ಖಂಡ್", "Karnataka":"ಕರ್ನಾಟಕ", "Kerala":"ಕೇರಳ", "Madhya Pradesh":"ಮಧ್ಯ ಪ್ರದೇಶ", "Maharashtra":"ಮಹಾರಾಷ್ಟ್ರ", "Manipur":"ಮಣಿಪುರ", "Meghalaya":"ಮೇಘಾಲಯ", "Mizoram":"ಮಿಜೋರಾಂ", "Nagaland":"ನಾಗಾಲ್ಯಾಂಡ್", "Odisha":"ಒಡಿಶಾ", "Punjab":"ಪಂಜಾಬ್", "Rajasthan":"ರಾಜಸ್ಥಾನ", "Sikkim":"ಸಿಕ್ಕಿಂ", "Tamil Nadu":"ತಮಿಳುನಾಡು", "Telangana":"ತೆಲಂಗಾಣ", "Tripura":"ತ್ರಿಪುರ", "Uttar Pradesh":"ಉತ್ತರ ಪ್ರದೇಶ", "Uttarakhand":"ಉತ್ತರಾಖಂಡ", "West Bengal":"ಪಶ್ಚಿಮ ಬಂಗಾಳ", "Delhi":"ದೆಹಲಿ", "Puducherry":"ಪುದುಚೇರಿ", "Andaman and Nicobar Islands":"ಅಂಡಮಾನ್ ಮತ್ತು ನಿಕೋಬಾರ್ ದ್ವೀಪಗಳು", "Chandigarh":"ಚಂಡೀಗಢ", "Dadra and Nagar Haveli and Daman and Diu":"ದಾದ್ರಾ ಮತ್ತು ನಗರ ಹವೇಲಿ ಮತ್ತು ದಮನ್ ಮತ್ತು ದಿಯು", "Jammu and Kashmir":"ಜಮ್ಮು ಮತ್ತು ಕಾಶ್ಮೀರ", "Ladakh":"ಲಡಾಖ್", "Lakshadweep":"ಲಕ್ಷದ್ವೀಪ"},
+        te: {"Andhra Pradesh":"ఆంధ్రప్రదేశ్", "Arunachal Pradesh":"అరుణాచల్ ప్రదేశ్", "Assam":"అస్సాం", "Bihar":"బీహార్", "Chhattisgarh":"ఛత్తీస్‌గఢ్", "Goa":"గోవా", "Gujarat":"గుజరాత్", "Haryana":"హర్యానా", "Himachal Pradesh":"హిమాచల్ ప్రదేశ్", "Jharkhand":"జార్ఖండ్", "Karnataka":"కర్ణాటక", "Kerala":"కేరళ", "Madhya Pradesh":"మధ్యప్రదేశ్", "Maharashtra":"మహారాష్ట్ర", "Manipur":"మణిపూర్", "Meghalaya":"మేఘాలయ", "Mizoram":"మిజోరం", "Nagaland":"నాగాలాండ్", "Odisha":"ఒడిశా", "Punjab":"పంజాబ్", "Rajasthan":"రాజస్థాన్", "Sikkim":"సిక్కిం", "Tamil Nadu":"తమిళనాడు", "Telangana":"తెలంగాణ", "Tripura":"త్రిపుర", "Uttar Pradesh":"ఉత్తరప్రదేశ్", "Uttarakhand":"ఉత్తరాఖండ్", "West Bengal":"పశ్చిమ బెంగాల్", "Delhi":"ఢిల్లీ", "Puducherry":"పుదుచ్చేరి", "Andaman and Nicobar Islands":"అండమాన్ నికోబార్ దీవులు", "Chandigarh":"చండీగఢ్", "Dadra and Nagar Haveli and Daman and Diu":"దాద్రా నగర్ హవేలీ దమన్ దీవ్", "Jammu and Kashmir":"జమ్మూ కాశ్మీర్", "Ladakh":"లడఖ్", "Lakshadweep":"లక్షద్వీప్"}
+    };
+    const stateDisplayNames = STATE_NAMES[CURRENT_LANG] || {};
+
+    // Location names from the free LGD endpoint are canonical English.
+    // Show a localized-script rendering where possible, but retain original
+    // English names in option values and in the hidden backend location.
+    // This is transliteration (not an official translation); users can still
+    // search using the original English spelling.
+    const LOCATION_NAMES = {
+        hi: {
+            "Bengaluru":"बेंगलुरु", "Bangalore":"बेंगलुरु",
+            "Mysuru":"मैसूरु", "Mysore":"मैसूर",
+            "Chikkaballapura":"चिक्कबल्लापुर", "Chikkaballapur":"चिक्कबल्लापुर",
+            "Tumakuru":"तुमकुरु", "Tumkur":"तुमकुर",
+            "Mandya":"मांड्या", "Hassan":"हासन", "Kolar":"कोलार",
+            "Shivamogga":"शिवमोग्गा", "Shimoga":"शिमोगा",
+            "Udupi":"उडुपी", "Dakshina Kannada":"दक्षिण कन्नड़",
+            "Uttara Kannada":"उत्तर कन्नड़", "Belagavi":"बेलगावी",
+            "Belgaum":"बेलगाम", "Dharwad":"धारवाड़", "Ballari":"बल्लारी",
+            "Bellary":"बेल्लारी", "Vijayapura":"विजयपुर", "Bagalkot":"बागलकोट",
+            "Raichur":"रायचूर", "Kalaburagi":"कलाबुरगी", "Bidar":"बीदर",
+            "Koppal":"कोप्पल", "Gadag":"गदग", "Haveri":"हावेरी",
+            "Chamarajanagar":"चामराजनगर", "Kodagu":"कोडगु", "Chikkamagaluru":"चिक्कमगलुरु",
+            "Chikmagalur":"चिकमगलूर", "Ramanagara":"रामनगर", "Yadgir":"यादगीर"
+        },
+        kn: {
+            "Bengaluru":"ಬೆಂಗಳೂರು", "Bangalore":"ಬೆಂಗಳೂರು", "Mysuru":"ಮೈಸೂರು",
+            "Mysore":"ಮೈಸೂರು", "Chikkaballapura":"ಚಿಕ್ಕಬಳ್ಳಾಪುರ",
+            "Chikkaballapur":"ಚಿಕ್ಕಬಳ್ಳಾಪುರ", "Tumakuru":"ತುಮಕೂರು", "Tumkur":"ತುಮಕೂರು",
+            "Mandya":"ಮಂಡ್ಯ", "Hassan":"ಹಾಸನ", "Kolar":"ಕೋಲಾರ",
+            "Shivamogga":"ಶಿವಮೊಗ್ಗ", "Shimoga":"ಶಿವಮೊಗ್ಗ", "Udupi":"ಉಡುಪಿ",
+            "Dakshina Kannada":"ದಕ್ಷಿಣ ಕನ್ನಡ", "Uttara Kannada":"ಉತ್ತರ ಕನ್ನಡ",
+            "Belagavi":"ಬೆಳಗಾವಿ", "Belgaum":"ಬೆಳಗಾವಿ", "Dharwad":"ಧಾರವಾಡ",
+            "Ballari":"ಬಳ್ಳಾರಿ", "Bellary":"ಬಳ್ಳಾರಿ", "Vijayapura":"ವಿಜಯಪುರ",
+            "Bagalkot":"ಬಾಗಲಕೋಟೆ", "Raichur":"ರಾಯಚೂರು", "Kalaburagi":"ಕಲಬುರಗಿ",
+            "Bidar":"ಬೀದರ್", "Koppal":"ಕೊಪ್ಪಳ", "Gadag":"ಗದಗ",
+            "Haveri":"ಹಾವೇರಿ", "Chamarajanagar":"ಚಾಮರಾಜನಗರ", "Kodagu":"ಕೊಡಗು",
+            "Chikkamagaluru":"ಚಿಕ್ಕಮಗಳೂರು", "Chikmagalur":"ಚಿಕ್ಕಮಗಳೂರು",
+            "Ramanagara":"ರಾಮನಗರ", "Yadgir":"ಯಾದಗಿರಿ"
+        },
+        te: {
+            "Bengaluru":"బెంగళూరు", "Bangalore":"బెంగళూరు", "Mysuru":"మైసూరు",
+            "Mysore":"మైసూరు", "Chikkaballapura":"చిక్కబళ్లాపుర", "Chikkaballapur":"చిక్కబళ్లాపుర",
+            "Tumakuru":"తుమకూరు", "Tumkur":"తుమకూరు", "Mandya":"మాండ్య",
+            "Hassan":"హాసన్", "Kolar":"కోలార్", "Shivamogga":"శివమొగ్గ",
+            "Shimoga":"శివమొగ్గ", "Udupi":"ఉడుపి", "Dakshina Kannada":"దక్షిణ కన్నడ",
+            "Uttara Kannada":"ఉత్తర కన్నడ", "Belagavi":"బెలగావి", "Belgaum":"బెలగావి",
+            "Dharwad":"ధార్వాడ్", "Ballari":"బళ్లారి", "Bellary":"బళ్లారి",
+            "Vijayapura":"విజయపుర", "Bagalkot":"బాగల్‌కోట్", "Raichur":"రాయచూరు",
+            "Kalaburagi":"కలబురగి", "Bidar":"బీదర్", "Koppal":"కొప్పళ",
+            "Gadag":"గదగ్", "Haveri":"హావేరి", "Chamarajanagar":"చామరాజనగర",
+            "Kodagu":"కొడగు", "Chikkamagaluru":"చిక్కమగళూరు",
+            "Chikmagalur":"చిక్కమగళూరు", "Ramanagara":"రామనగర", "Yadgir":"యాదగిరి"
+        }
+    };
+
+    function displayLocationName(name) {
+        if (!name || CURRENT_LANG === "en") return name;
+        const exact = (LOCATION_NAMES[CURRENT_LANG] || {})[name];
+        if (exact) return exact;
+        if (typeof window.__transliterateToIndic === "function") {
+            return window.__transliterateToIndic(name, CURRENT_LANG);
+        }
+        return name;
+    }
+
+    const states = [
+        "Andhra Pradesh",
+        "Arunachal Pradesh",
+        "Assam",
+        "Bihar",
+        "Chhattisgarh",
+        "Goa",
+        "Gujarat",
+        "Haryana",
+        "Himachal Pradesh",
+        "Jharkhand",
+        "Karnataka",
+        "Kerala",
+        "Madhya Pradesh",
+        "Maharashtra",
+        "Manipur",
+        "Meghalaya",
+        "Mizoram",
+        "Nagaland",
+        "Odisha",
+        "Punjab",
+        "Rajasthan",
+        "Sikkim",
+        "Tamil Nadu",
+        "Telangana",
+        "Tripura",
+        "Uttar Pradesh",
+        "Uttarakhand",
+        "West Bengal",
+        "Andaman and Nicobar Islands",
+        "Chandigarh",
+        "Dadra and Nagar Haveli and Daman and Diu",
+        "Delhi",
+        "Jammu and Kashmir",
+        "Ladakh",
+        "Lakshadweep",
+        "Puducherry"
+    ];
+
+    function message(text) {
+        status.textContent = text;
+    }
+
+    function fillSelect(select, items, placeholder) {
+        select.replaceChildren();
+
+        const first = document.createElement("option");
+        first.value = "";
+        first.textContent = placeholder;
+        select.appendChild(first);
+
+        items.forEach(item => {
+            const option = document.createElement("option");
+            option.value = String(item.code);
+            option.textContent = displayLocationName(item.name);
+            select.appendChild(option);
+        });
+
+        select.disabled = items.length === 0;
+    }
+
+    async function fetchData(endpoint) {
+        const response = await fetch(`${API}/${endpoint}`);
+
+        if (!response.ok) {
+            throw new Error(`Location service error: ${response.status}`);
+        }
+
+        const result = await response.json();
+
+        if (!Array.isArray(result.data)) {
+            throw new Error("Unexpected location data format.");
+        }
+
+        return result.data.map(item => ({
+            code: item.code ?? item.id,
+            name: item.name
+        })).filter(item =>
+            item.code !== undefined &&
+            item.code !== null &&
+            item.name
+        );
+    }
+
+    function normalizeName(name) {
+        return name
+            .toLowerCase()
+            .replace(/&/g, "and")
+            .replace(/[^a-z0-9]/g, "");
+    }
+
+    // Display every state immediately; the API is only needed for its codes.
+    async function loadStates() {
+        stateSelect.replaceChildren();
+
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = tr("chooseState");
+        stateSelect.appendChild(placeholder);
+
+        states.forEach(name => {
+            const option = document.createElement("option");
+            option.value = `name:${name}`;
+            option.textContent = stateDisplayNames[name] || displayLocationName(name);
+            option.dataset.canonicalName = name;
+            stateSelect.appendChild(option);
+        });
+
+        message(tr("statesLoaded"));
+
+        try {
+            const apiStates = await fetchData("states?limit=100");
+
+            const byName = new Map(
+                apiStates.map(item => [
+                    normalizeName(item.name),
+                    item
+                ])
+            );
+
+            Array.from(stateSelect.options).forEach(option => {
+                if (!option.value.startsWith("name:")) {
+                    return;
+                }
+
+                const apiItem = byName.get(
+                    normalizeName(option.dataset.canonicalName || option.textContent)
+                );
+
+                if (apiItem) {
+                    option.value = String(apiItem.code);
+                }
+            });
+
+            message(tr("chooseStateContinue"));
+
+        } catch (error) {
+            console.error("Unable to load state codes:", error);
+            message(
+                tr("statesService")
+            );
+        }
+    }
+
+    async function loadDistricts(stateCode) {
+        districts = [];
+        taluks = [];
+        selectedDistrict = null;
+        selectedTaluk = null;
+        locationInput.value = "";
+
+        districtSearch.value = "";
+        talukSearch.value = "";
+        districtSearch.disabled = true;
+        talukSearch.disabled = true;
+
+        fillSelect(districtSelect, [], tr("loadingDistricts"));
+        fillSelect(talukSelect, [], tr("chooseDistrictFirst"));
+
+        if (!stateCode) {
+            fillSelect(districtSelect, [], tr("chooseDistrict"));
+            message(tr("chooseStateFirst"));
+            return;
+        }
+
+        if (stateCode.startsWith("name:")) {
+            fillSelect(
+                districtSelect,
+                [],
+                tr("districtUnavailable")
+            );
+            message(
+                tr("districtLoadFailed")
+            );
+            return;
+        }
+
+        message(tr("loadingDistricts"));
+
+        try {
+            districts = await fetchData(
+                `districts?stateCode=${encodeURIComponent(stateCode)}&limit=1000`
+            );
+
+            districts.sort((a, b) =>
+                a.name.localeCompare(b.name)
+            );
+
+            fillSelect(
+                districtSelect,
+                districts,
+                tr("chooseDistrict")
+            );
+
+            districtSearch.disabled = districts.length === 0;
+
+            message(
+                districts.length
+                    ? tr("typeDistrict")
+                    : tr("noDistricts")
+            );
+
+        } catch (error) {
+            console.error("District loading error:", error);
+
+            fillSelect(
+                districtSelect,
+                [],
+                tr("districtsUnavailable")
+            );
+
+            message(tr("couldNotDistricts"));
+        }
+    }
+
+    async function loadTaluks(districtCode) {
+        taluks = [];
+        selectedTaluk = null;
+        locationInput.value = "";
+
+        talukSearch.value = "";
+        talukSearch.disabled = true;
+
+        fillSelect(talukSelect, [], tr("loadingTaluks"));
+
+        if (!districtCode) {
+            fillSelect(
+                talukSelect,
+                [],
+                tr("chooseTalukFirst")
+            );
+
+            message(tr("chooseDistrictFirstMsg"));
+            return;
+        }
+
+        message(tr("loadingTaluks"));
+
+        try {
+            taluks = await fetchData(
+                `subdistricts?districtCode=${encodeURIComponent(districtCode)}&limit=2000`
+            );
+
+            taluks.sort((a, b) =>
+                a.name.localeCompare(b.name)
+            );
+
+            fillSelect(
+                talukSelect,
+                taluks,
+                tr("chooseTaluk")
+            );
+
+            talukSearch.disabled = taluks.length === 0;
+
+            message(
+                taluks.length
+                    ? tr("typeTaluk")
+                    : tr("noTaluks")
+            );
+
+        } catch (error) {
+            console.error("Taluk loading error:", error);
+
+            fillSelect(
+                talukSelect,
+                [],
+                tr("taluksUnavailable")
+            );
+
+            message(tr("couldNotTaluks"));
+        }
+    }
+
+    function filterOptions(items, select, query, placeholder) {
+        const search = query.trim().toLowerCase();
+
+        const matches = items.filter(item =>
+            item.name.toLowerCase().includes(search) ||
+            displayLocationName(item.name).toLowerCase().includes(search)
+        );
+
+        fillSelect(
+            select,
+            matches,
+            matches.length
+                ? placeholder
+                : tr("noMatches")
+        );
+
+        return matches;
+    }
+
+    stateSelect.addEventListener("change", async () => {
+        const selectedValue = stateSelect.value;
+
+        if (!selectedValue) {
+            await loadDistricts("");
+            return;
+        }
+
+        if (selectedValue.startsWith("name:")) {
+            message(tr("statesService"));
+            fillSelect(districtSelect, [], tr("districtUnavailable"));
+            return;
+        }
+
+        await loadDistricts(selectedValue);
+    });
+
+    districtSearch.addEventListener("input", () => {
+        selectedDistrict = null;
+        selectedTaluk = null;
+        locationInput.value = "";
+
+        talukSearch.value = "";
+        talukSearch.disabled = true;
+
+        filterOptions(
+            districts,
+            districtSelect,
+            districtSearch.value,
+            tr("chooseDistrict")
+        );
+
+        fillSelect(
+            talukSelect,
+            [],
+            tr("chooseDistrictFirst")
+        );
+    });
+
+    districtSelect.addEventListener("change", async () => {
+        const code = districtSelect.value;
+
+        selectedDistrict = districts.find(
+            item => String(item.code) === code
+        ) || null;
+
+        districtSearch.value = selectedDistrict
+            ? displayLocationName(selectedDistrict.name)
+            : "";
+
+        selectedTaluk = null;
+        locationInput.value = "";
+
+        if (selectedDistrict) {
+            await loadTaluks(code);
+        } else {
+            fillSelect(
+                talukSelect,
+                [],
+                tr("chooseDistrictFirst")
+            );
+        }
+    });
+
+    talukSearch.addEventListener("input", () => {
+        selectedTaluk = null;
+        locationInput.value = "";
+
+        filterOptions(
+            taluks,
+            talukSelect,
+            talukSearch.value,
+            tr("chooseTaluk")
+        );
+    });
+
+    talukSelect.addEventListener("change", () => {
+        selectedTaluk = taluks.find(
+            item => String(item.code) === talukSelect.value
+        ) || null;
+
+        talukSearch.value = selectedTaluk
+            ? displayLocationName(selectedTaluk.name)
+            : "";
+
+        if (selectedDistrict && selectedTaluk) {
+            locationInput.value =
+                `${selectedTaluk.name}, ${selectedDistrict.name}, ` +
+                `${stateSelect.options[stateSelect.selectedIndex].dataset.canonicalName || stateSelect.options[stateSelect.selectedIndex].text}, India`;
+        } else {
+            locationInput.value = "";
+        }
+    });
+
+    form.addEventListener("submit", event => {
+        if (
+            !stateSelect.value ||
+            stateSelect.value.startsWith("name:") ||
+            !selectedDistrict ||
+            !selectedTaluk
+        ) {
+            event.preventDefault();
+
+            message(
+                tr("submitLocation")
+            );
+
+            return;
+        }
+
+        locationInput.value =
+            `${selectedTaluk.name}, ${selectedDistrict.name}, ` +
+            `${stateSelect.options[stateSelect.selectedIndex].dataset.canonicalName || stateSelect.options[stateSelect.selectedIndex].text}, India`;
+    });
+
+    loadStates();
+})();
+</script>
+
+
+<script>
+/*
+ * Keep the farm name, farm size and crop entry if this page is refreshed or
+ * Flask returns the user to the form after validation. This does not alter
+ * the backend field names or recommendation logic.
+ */
+(() => {
+    const form = document.getElementById("farm-form");
+    if (!form) return;
+
+    const fields = {
+        name: document.getElementById("name"),
+        area: document.getElementById("area"),
+        cropSearch: document.getElementById("crop_search"),
+        cropType: document.getElementById("crop_type")
+    };
+    const storageKey = "smartFertilizerFarmFormDraft";
+
+    function saveDraft() {
+        try {
+            const draft = {};
+            Object.entries(fields).forEach(([key, element]) => {
+                if (element) draft[key] = element.value;
+            });
+            sessionStorage.setItem(storageKey, JSON.stringify(draft));
+        } catch (error) {
+            console.warn("Could not save farm form draft:", error);
+        }
+    }
+
+    // Restore only when the server-rendered field is empty, so saved backend
+    // values always take priority.
+    try {
+        const raw = sessionStorage.getItem(storageKey);
+        if (raw) {
+            const draft = JSON.parse(raw);
+            Object.entries(fields).forEach(([key, element]) => {
+                if (element && !element.value && draft[key]) {
+                    element.value = draft[key];
+                }
+            });
+            if (fields.cropSearch && fields.cropSearch.value) {
+                fields.cropSearch.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+        }
+    } catch (error) {
+        console.warn("Could not restore farm form draft:", error);
+    }
+
+    Object.values(fields).forEach(element => {
+        if (element) {
+            element.addEventListener("input", saveDraft);
+            element.addEventListener("change", saveDraft);
+        }
+    });
+
+    // Save one final time before the browser navigates away.
+    form.addEventListener("submit", saveDraft);
+})();
+</script>
+
+
+<script>
+(() => {
+    const button = document.getElementById("get-current-location");
+    const latitudeInput = document.getElementById("latitude");
+    const longitudeInput = document.getElementById("longitude");
+    const gpsStatus = document.getElementById("gps-status");
+
+    const stateSelect = document.getElementById("state");
+    const districtSearch = document.getElementById("district_search");
+    const districtSelect = document.getElementById("district");
+    const talukSearch = document.getElementById("taluk_search");
+    const talukSelect = document.getElementById("taluk");
+
+    if (!button || !latitudeInput || !longitudeInput || !gpsStatus) return;
+
+    const normalize = value => String(value || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/&/g, "and")
+        .replace(/[^a-z0-9]/g, "");
+
+    function waitForOptions(select, timeout = 15000) {
+        return new Promise((resolve, reject) => {
+            const started = Date.now();
+            const timer = setInterval(() => {
+                if (!select.disabled && select.options.length > 1) {
+                    clearInterval(timer);
+                    resolve();
+                } else if (Date.now() - started >= timeout) {
+                    clearInterval(timer);
+                    reject(new Error("The location dropdown did not finish loading."));
+                }
+            }, 200);
+        });
+    }
+
+    async function findAndSelect(select, names) {
+        const wanted = names.filter(Boolean).map(normalize);
+        const option = Array.from(select.options).find(item =>
+            item.value && wanted.includes(normalize(item.textContent))
+        );
+        if (!option) return false;
+        select.value = option.value;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+        return true;
+    }
+
+    const GPS_TEXT = {
+        notSupported: {{ t.get('gps_not_supported', 'Your browser does not support location access. Please select the location manually.')|tojson }},
+        requesting: {{ t.get('gps_requesting', 'Requesting permission to access your current location...')|tojson }},
+        capturedLookup: {{ t.get('gps_captured_lookup', 'GPS captured. Looking up your state, district and taluk...')|tojson }},
+        detectedVerify: {{ t.get('gps_detected_verify', 'Location detected! Please verify the State, District and Taluk before saving.')|tojson }},
+        permDenied: {{ t.get('gps_perm_denied', 'Location permission was denied. Allow location access in your browser settings and try again.')|tojson }},
+        unavailable: {{ t.get('gps_unavailable', 'Your location could not be determined. Check your device location settings and try again.')|tojson }},
+        timeout: {{ t.get('gps_timeout', 'The location request timed out. Please try again.')|tojson }},
+        failedManual: {{ t.get('gps_failed_manual', 'GPS coordinates were captured, but automatic area selection could not be completed. Please choose State, District and Taluk manually.')|tojson }}
+    };
+
+    button.addEventListener("click", () => {
+        if (!navigator.geolocation) {
+            gpsStatus.textContent = GPS_TEXT.notSupported;
+            return;
+        }
+
+        button.disabled = true;
+        gpsStatus.textContent = GPS_TEXT.requesting;
+
+        navigator.geolocation.getCurrentPosition(async position => {
+            const latitude = position.coords.latitude;
+            const longitude = position.coords.longitude;
+            latitudeInput.value = latitude.toFixed(7);
+            longitudeInput.value = longitude.toFixed(7);
+
+            gpsStatus.textContent = GPS_TEXT.capturedLookup;
+
+            try {
+                const url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=10&lat=" +
+                    encodeURIComponent(latitude) + "&lon=" + encodeURIComponent(longitude);
+                const response = await fetch(url, { headers: { "Accept": "application/json" } });
+                if (!response.ok) throw new Error("The reverse-geocoding service is unavailable.");
+
+                const data = await response.json();
+                const address = data.address || {};
+                const stateName = address.state || address.region;
+                const districtName = address.state_district || address.district || address.county;
+                const talukName = address.subdistrict || address.taluk || address.tehsil ||
+                    address.municipality || address.city_district || address.village;
+
+                if (!stateName) throw new Error("Could not identify the state from these coordinates.");
+
+                const stateOption = Array.from(stateSelect.options).find(option =>
+                    option.value && (
+                        normalize(option.dataset.canonicalName) === normalize(stateName) ||
+                        normalize(option.textContent) === normalize(stateName)
+                    )
+                );
+
+                if (!stateOption) {
+                    gpsStatus.textContent = GPS_TEXT.failedManual;
+                    return;
+                }
+
+                stateSelect.value = stateOption.value;
+                stateSelect.dispatchEvent(new Event("change", { bubbles: true }));
+                await waitForOptions(districtSelect);
+
+                if (!districtName || !(await findAndSelect(districtSelect, [districtName]))) {
+                    gpsStatus.textContent = GPS_TEXT.failedManual;
+                    return;
+                }
+
+                await waitForOptions(talukSelect);
+
+                if (!talukName || !(await findAndSelect(talukSelect, [talukName]))) {
+                    gpsStatus.textContent = GPS_TEXT.failedManual;
+                    return;
+                }
+
+                gpsStatus.textContent = GPS_TEXT.detectedVerify;
+            } catch (error) {
+                console.error("Current location lookup failed:", error);
+                gpsStatus.textContent = GPS_TEXT.failedManual;
+            } finally {
+                button.disabled = false;
+            }
+        }, error => {
+            const messages = {
+                1: GPS_TEXT.permDenied,
+                2: GPS_TEXT.unavailable,
+                3: GPS_TEXT.timeout
+            };
+            gpsStatus.textContent = messages[error.code] || GPS_TEXT.failedManual;
+            button.disabled = false;
+        }, {
+            enableHighAccuracy: true,
+            timeout: 20000,
+            maximumAge: 60000
+        });
+    });
+})();
+</script>
 
 {% endblock %}

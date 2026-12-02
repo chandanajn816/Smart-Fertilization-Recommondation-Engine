@@ -6,48 +6,48 @@
 
     <div class="login-box">
 
-        <h1 id="signupTitle">Create Account</h1>
+        <h1 id="signupTitle">{{ t.get('signup_title', 'Create Account') }}</h1>
 
         <p id="signupSubtitle" class="auth-subtitle">
-            Sign up to get smart crop and fertilizer recommendations
+            {{ t.get('signup_subtitle', 'Sign up to get smart crop and fertilizer recommendations') }}
         </p>
 
         <form method="POST" action="{{ url_for('auth.signup') }}">
 
             <!-- Name -->
             <div class="form-group">
-                <label for="name">Full Name</label>
+                <label for="name">{{ t.get('full_name', 'Full Name') }}</label>
                 <input
                     type="text"
                     id="name"
                     name="name"
                     value="{{ name if name else '' }}"
-                    placeholder="Enter your full name"
+                    placeholder="{{ t.get('enter_full_name', 'Enter your full name') }}"
                     required
                 >
             </div>
 
             <!-- Email -->
             <div class="form-group">
-                <label for="email">Email Address</label>
+                <label for="email">{{ t.get('email', 'Email Address') }}</label>
                 <input
                     type="email"
                     id="email"
                     name="email"
                     value="{{ email if email else '' }}"
-                    placeholder="Enter your email"
+                    placeholder="{{ t.get('enter_email', 'Enter your email') }}"
                     required
                 >
             </div>
 
             <!-- Password -->
             <div class="form-group">
-                <label for="password">Password</label>
+                <label for="password">{{ t.get('password', 'Password') }}</label>
                 <input
                     type="password"
                     id="password"
                     name="password"
-                    placeholder="Create a password (min 6 characters)"
+                    placeholder="{{ t.get('create_password_hint', 'Create a password (min 6 characters)') }}"
                     required
                     minlength="6"
                 >
@@ -55,15 +55,15 @@
 
             <!-- Sign Up Button -->
             <button type="submit" id="signupButton" class="btn btn-primary">
-                Register
+                {{ t.get('register_button', 'Register') }}
             </button>
 
         </form>
 
         <p class="signup-text">
-            Already have an account?
+            {{ t.get('already_account', 'Already have an account?') }}
             <a href="{{ url_for('auth.login') }}">
-                Log In
+                {{ t.get('login_link', 'Log In') }}
             </a>
         </p>
 

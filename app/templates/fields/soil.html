@@ -5,34 +5,34 @@
 <div class="field-detail-container">
     <!-- Breadcrumb -->
     <div class="breadcrumb">
-        <a href="{{ url_for('dashboard.field_detail', field_id=field.id) }}">← Back to {{ field.name }}</a>
+        <a href="{{ url_for('dashboard.field_detail', field_id=field.id) }}">← {{ t.get('back_to_field', 'Back to {name}').format(name=field.name) }}</a>
     </div>
 
     <div class="form-container">
         <div class="form-card wide-card">
             <div class="card-header">
-                <h2>🧪 Soil Parameter Collection</h2>
+                <h2>🧪 {{ t.get('soil_param_collection', 'Soil Parameter Collection') }}</h2>
                 <p class="subtitle">
-                    Enter the soil laboratory test values and local microclimatic parameters for <strong>{{ field.name }}</strong>.
+                    {{ t.get('soil_param_subtitle', 'Enter the soil laboratory test values and local microclimatic parameters for') }} <strong>{{ field.name }}</strong>
                 </p>
             </div>
 
             <!-- Field Info Strip -->
             <div class="field-info-strip mb-4">
-                <span><strong>Field:</strong> {{ field.name }}</span>
-                <span><strong>Location:</strong> {{ field.location if field.location else 'Not set' }}</span>
-                <span><strong>Current Crop:</strong> <span class="badge-crop">{{ field.crop_type }}</span></span>
+                <span><strong>{{ t.get('field_label', 'Field') }}:</strong> {{ field.name }}</span>
+                <span><strong>{{ t.get('location_label', 'Location') }}:</strong> {{ translate_location(field.location) if field.location else t.get('not_specified', 'Not specified') }}</span>
+                <span><strong>{{ t.get('current_crop_label', 'Current Crop') }}:</strong> <span class="badge-crop">{{ translate_crop(field.crop_type) }}</span></span>
             </div>
 
             <form method="POST" action="{{ url_for('fields.enter_soil_data', field_id=field.id) }}">
                 <!-- Crop & Soil Type Section -->
                 <div class="form-section-title">
-                    <h4>1. Crop & Soil Classification</h4>
+                    <h4>{{ t.get('section_crop_soil', '1. Crop & Soil Classification') }}</h4>
                 </div>
 
                 <div class="form-grid-2">
                     <div class="form-group">
-                        <label for="crop_type">Target Crop <span class="required">*</span></label>
+                        <label for="crop_type">{{ t.get('target_crop', 'Target Crop') }} <span class="required">*</span></label>
                         <input
                             type="text"
                             id="crop_type"
@@ -40,31 +40,31 @@
                             value="{{ form_data.get('crop_type', field.crop_type) if form_data else field.crop_type }}"
                             required
                         >
-                        <small class="helper-text">Crop to be fertilized (e.g. Maize, Wheat, Paddy, Cotton, Sugarcane).</small>
+                        <small class="helper-text">{{ t.get('target_crop_hint', 'Crop to be fertilized (e.g. Maize, Wheat, Paddy, Cotton, Sugarcane).') }}</small>
                     </div>
 
                     <div class="form-group">
-                        <label for="soil_type">Soil Type <span class="required">*</span></label>
+                        <label for="soil_type">{{ t.get('soil_type_label', 'Soil Type') }} <span class="required">*</span></label>
                         <select id="soil_type" name="soil_type" class="form-select" required>
                             {% set sel_soil = form_data.get('soil_type', latest.soil_type if latest else 'Loamy') if form_data else (latest.soil_type if latest else 'Loamy') %}
-                            <option value="Loamy" {% if sel_soil == 'Loamy' %}selected{% endif %}>Loamy (Rich, balanced drainage)</option>
-                            <option value="Clayey" {% if sel_soil == 'Clayey' %}selected{% endif %}>Clayey (Heavy, high water retention)</option>
-                            <option value="Sandy" {% if sel_soil == 'Sandy' %}selected{% endif %}>Sandy (Light, fast drainage)</option>
-                            <option value="Black" {% if sel_soil == 'Black' %}selected{% endif %}>Black (Regur soil, rich in clay)</option>
-                            <option value="Red" {% if sel_soil == 'Red' %}selected{% endif %}>Red (Iron-rich, porous)</option>
+                            <option value="Loamy" {% if sel_soil == 'Loamy' %}selected{% endif %}>{{ t.get('soil_loamy_desc', 'Loamy (Rich, balanced drainage)') }}</option>
+                            <option value="Clayey" {% if sel_soil == 'Clayey' %}selected{% endif %}>{{ t.get('soil_clayey_desc', 'Clayey (Heavy, high water retention)') }}</option>
+                            <option value="Sandy" {% if sel_soil == 'Sandy' %}selected{% endif %}>{{ t.get('soil_sandy_desc', 'Sandy (Light, fast drainage)') }}</option>
+                            <option value="Black" {% if sel_soil == 'Black' %}selected{% endif %}>{{ t.get('soil_black_desc', 'Black (Regur soil, rich in clay)') }}</option>
+                            <option value="Red" {% if sel_soil == 'Red' %}selected{% endif %}>{{ t.get('soil_red_desc', 'Red (Iron-rich, porous)') }}</option>
                         </select>
-                        <small class="helper-text">Predominant soil texture of this field.</small>
+                        <small class="helper-text">{{ t.get('soil_type_hint', 'Predominant soil texture of this field.') }}</small>
                     </div>
                 </div>
 
                 <!-- Primary Soil Nutrients (NPK) Section -->
                 <div class="form-section-title mt-4">
-                    <h4>2. Primary Soil Nutrients (NPK)</h4>
+                    <h4>{{ t.get('section_npk', '2. Primary Soil Nutrients (NPK)') }}</h4>
                 </div>
 
                 <div class="form-grid-3">
                     <div class="form-group">
-                        <label for="nitrogen">Nitrogen (N) [kg/ha] <span class="required">*</span></label>
+                        <label for="nitrogen">{{ t.get('nitrogen_kg_ha', 'Nitrogen (N) [kg/ha]') }} <span class="required">*</span></label>
                         <input
                             type="number"
                             id="nitrogen"
@@ -75,11 +75,11 @@
                             value="{{ form_data.get('nitrogen', latest.nitrogen if latest else '35.0') if form_data else (latest.nitrogen if latest else '35.0') }}"
                             required
                         >
-                        <small class="helper-text">Valid range: 0 – 300 kg/ha</small>
+                        <small class="helper-text">{{ t.get('nitrogen_range', 'Valid range: 0 – 300 kg/ha') }}</small>
                     </div>
 
                     <div class="form-group">
-                        <label for="phosphorus">Phosphorus (P) [kg/ha] <span class="required">*</span></label>
+                        <label for="phosphorus">{{ t.get('phosphorus_kg_ha', 'Phosphorus (P) [kg/ha]') }} <span class="required">*</span></label>
                         <input
                             type="number"
                             id="phosphorus"
@@ -90,11 +90,11 @@
                             value="{{ form_data.get('phosphorus', latest.phosphorus if latest else '20.0') if form_data else (latest.phosphorus if latest else '20.0') }}"
                             required
                         >
-                        <small class="helper-text">Valid range: 0 – 150 kg/ha</small>
+                        <small class="helper-text">{{ t.get('phosphorus_range', 'Valid range: 0 – 150 kg/ha') }}</small>
                     </div>
 
                     <div class="form-group">
-                        <label for="potassium">Potassium (K) [kg/ha] <span class="required">*</span></label>
+                        <label for="potassium">{{ t.get('potassium_kg_ha', 'Potassium (K) [kg/ha]') }} <span class="required">*</span></label>
                         <input
                             type="number"
                             id="potassium"
@@ -105,18 +105,18 @@
                             value="{{ form_data.get('potassium', latest.potassium if latest else '15.0') if form_data else (latest.potassium if latest else '15.0') }}"
                             required
                         >
-                        <small class="helper-text">Valid range: 0 – 250 kg/ha</small>
+                        <small class="helper-text">{{ t.get('potassium_range', 'Valid range: 0 – 250 kg/ha') }}</small>
                     </div>
                 </div>
 
                 <!-- Soil Chemistry & Microclimate Section -->
                 <div class="form-section-title mt-4">
-                    <h4>3. Soil Chemistry & Environmental Factors</h4>
+                    <h4>{{ t.get('section_chemistry', '3. Soil Chemistry & Environmental Factors') }}</h4>
                 </div>
 
                 <div class="form-grid-4">
                     <div class="form-group">
-                        <label for="ph">Soil pH <span class="required">*</span></label>
+                        <label for="ph">{{ t.get('soil_ph_label', 'Soil pH') }} <span class="required">*</span></label>
                         <input
                             type="number"
                             id="ph"
@@ -127,11 +127,11 @@
                             value="{{ form_data.get('ph', latest.ph if latest else '6.5') if form_data else (latest.ph if latest else '6.5') }}"
                             required
                         >
-                        <small class="helper-text">Scale: 3.0 – 11.0 (7 is neutral)</small>
+                        <small class="helper-text">{{ t.get('ph_range_hint', 'Scale: 3.0 – 11.0 (7 is neutral)') }}</small>
                     </div>
 
                     <div class="form-group">
-                        <label for="temperature">Temperature (°C) <span class="required">*</span></label>
+                        <label for="temperature">{{ t.get('temp_c_label', 'Temperature (°C)') }} <span class="required">*</span></label>
                         <input
                             type="number"
                             id="temperature"
@@ -142,11 +142,11 @@
                             value="{{ form_data.get('temperature', latest.temperature if latest else '28.0') if form_data else (latest.temperature if latest else '28.0') }}"
                             required
                         >
-                        <small class="helper-text">Range: 0 – 60 °C</small>
+                        <small class="helper-text">{{ t.get('temp_range_hint', 'Range: 0 – 60 °C') }}</small>
                     </div>
 
                     <div class="form-group">
-                        <label for="humidity">Air Humidity (%) <span class="required">*</span></label>
+                        <label for="humidity">{{ t.get('humidity_pct_label', 'Air Humidity (%)') }} <span class="required">*</span></label>
                         <input
                             type="number"
                             id="humidity"
@@ -157,11 +157,11 @@
                             value="{{ form_data.get('humidity', latest.humidity if latest else '55.0') if form_data else (latest.humidity if latest else '55.0') }}"
                             required
                         >
-                        <small class="helper-text">Range: 10 – 100 %</small>
+                        <small class="helper-text">{{ t.get('humidity_range_hint', 'Range: 10 – 100 %') }}</small>
                     </div>
 
                     <div class="form-group">
-                        <label for="moisture">Soil Moisture (%) <span class="required">*</span></label>
+                        <label for="moisture">{{ t.get('moisture_pct_label', 'Soil Moisture (%)') }} <span class="required">*</span></label>
                         <input
                             type="number"
                             id="moisture"
@@ -172,16 +172,16 @@
                             value="{{ form_data.get('moisture', latest.moisture if latest else '40.0') if form_data else (latest.moisture if latest else '40.0') }}"
                             required
                         >
-                        <small class="helper-text">Range: 5 – 100 %</small>
+                        <small class="helper-text">{{ t.get('moisture_range_hint', 'Range: 5 – 100 %') }}</small>
                     </div>
                 </div>
 
                 <div class="form-buttons mt-4">
                     <button type="submit" class="btn btn-primary btn-lg">
-                        🔬 Analyze Soil & Recommend Fertilizer
+                        🔬 {{ t.get('analyze_recommend_btn', 'Analyze Soil & Recommend Fertilizer') }}
                     </button>
                     <a href="{{ url_for('dashboard.field_detail', field_id=field.id) }}" class="btn btn-outline">
-                        Cancel
+                        {{ t.get('cancel', 'Cancel') }}
                     </a>
                 </div>
             </form>
