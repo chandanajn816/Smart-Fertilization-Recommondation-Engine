@@ -38,3 +38,5 @@ htmlcov/
 ml/plant_dataset/
 ml/plant_dataset_30k/
 backups/
+
+~$*.pptx
