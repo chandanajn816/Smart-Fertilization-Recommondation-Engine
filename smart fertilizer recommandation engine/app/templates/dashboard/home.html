@@ -1,0 +1,131 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="dashboard-header">
+    <div>
+        <h1>{{ t.get('my_agricultural_fields', 'My Agricultural Fields') }}</h1>
+
+        <p class="subtitle">
+            {{ t.get('dashboard_subtitle', 'Manage your fields, identify crops, and get AI-powered fertilizer recommendations.') }}
+        </p>
+    </div>
+
+    <a href="{{ url_for('fields.add_field') }}" class="btn btn-primary">
+        + {{ t.get('add_new_field', 'Add New Field') }}
+    </a>
+</div>
+
+{% if fields %}
+
+<div class="field-grid">
+
+    {% for field in fields %}
+
+    <div class="field-card">
+
+        <div class="field-card-header">
+
+            <h3>{{ field.name }}</h3>
+
+            <span class="crop-badge">
+                🌱 {{ field.crop_type }}
+            </span>
+
+        </div>
+
+        <div class="field-meta">
+
+            <p>
+                <strong>📍 {{ t.get('location', 'Location') }}:</strong>
+                {{ field.location if field.location else t.get('not_specified', 'Not specified') }}
+            </p>
+
+            <p>
+                <strong>📏 {{ t.get('area', 'Area') }}:</strong>
+                {{ field.area }}
+                {{ t.get('acres', 'acres') }}
+            </p>
+
+            {% if field.soil_analyses %}
+
+                <p>
+                    <strong>🧪 {{ t.get('latest_recommendation', 'Latest Recommendation') }}:</strong>
+
+                    <span class="badge-fertilizer">
+                        {{ field.soil_analyses[0].recommended_fertilizer or t.get('no_recommendation', 'No recommendation available') }}
+                    </span>
+                </p>
+
+            {% else %}
+
+                <p>
+                    <strong>🧪 {{ t.get('latest_recommendation', 'Latest Recommendation') }}:</strong>
+
+                    <span class="text-muted">
+                        {{ t.get('no_soil_data', 'No soil data yet') }}
+                    </span>
+                </p>
+
+            {% endif %}
+
+        </div>
+
+        <div class="field-actions">
+
+            <a
+                href="{{ url_for('dashboard.field_detail', field_id=field.id) }}"
+                class="btn btn-sm btn-outline"
+            >
+                {{ t.get('details', 'Details') }}
+            </a>
+
+            <a
+                href="{{ url_for('fields.identify_crop', field_id=field.id) }}"
+                class="btn btn-sm btn-secondary"
+            >
+                📷 {{ t.get('identify_crop_button', 'Identify Crop') }}
+            </a>
+
+            <a
+                href="{{ url_for('fields.enter_soil_data', field_id=field.id) }}"
+                class="btn btn-sm btn-primary"
+            >
+                🧪 {{ t.get('soil_fertilizer', 'Soil & Fertilizer') }}
+            </a>
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% else %}
+
+<div class="empty-state">
+
+    <div class="empty-icon">🌾</div>
+
+    <h2>
+        {{ t.get('no_fields_registered', 'No fields registered yet') }}
+    </h2>
+
+    <p>
+        {{ t.get('empty_dashboard_message', 'Add your first agricultural field to begin plant identification and fertilizer recommendations.') }}
+    </p>
+
+    <a
+        href="{{ url_for('fields.add_field') }}"
+        class="btn btn-primary btn-lg"
+    >
+        + {{ t.get('add_first_field', 'Add Your First Field') }}
+    </a>
+
+</div>
+
+{% endif %}
+
+{% endblock %}

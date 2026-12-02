@@ -1,0 +1,620 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.farm-form {
+    max-width: 760px;
+    margin: 25px auto;
+    padding: 30px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 5px 22px rgba(0,0,0,.07);
+}
+.farm-form h2 { color: #216b35; margin: 0 0 8px; }
+.farm-form .intro { color: #5d6b60; margin-bottom: 25px; line-height: 1.6; }
+.farm-form .form-group { margin-bottom: 20px; }
+.farm-form label { display: block; font-weight: 600; margin-bottom: 8px; }
+.farm-form input, .farm-form select {
+    width: 100%; min-height: 46px; padding: 11px 13px;
+    border: 1px solid #cbd5cb; border-radius: 9px;
+    background: #fff; font-size: 16px; box-sizing: border-box;
+}
+.farm-form input:focus, .farm-form select:focus {
+    outline: 2px solid #8ac79a; border-color: #287d3c;
+}
+.farm-form .hint { display:block; color:#68766b; font-size:13px; margin-top:6px; }
+.farm-form .required { color:#c62828; }
+.farm-form .location-box { padding:18px; background:#f3f8f2; border-radius:12px; margin-bottom:22px; }
+.farm-form .location-box h3 { color:#216b35; font-size:18px; margin:0 0 16px; }
+.farm-form .form-buttons { display:flex; gap:12px; flex-wrap:wrap; margin-top:25px; }
+.farm-form .form-buttons button, .farm-form .form-buttons a {
+    display:inlisne-flex; align-items:center; justify-content:center;
+    min-height:46px; padding:11px 20px; border-radius:9px;
+    font-size:15px; font-weight:600; text-decoration:none; cursor:pointer;
+}
+.farm-form .save-button { border:1px solid #287d3c; background:#287d3c; color:#fff; }
+.farm-form .cancel-button { border:1px solid #287d3c; background:#fff; color:#287d3c; }
+.farm-form .status { margin-top:12px; font-size:14px; color:#355b3c; }
+@media(max-width:600px) {
+    .farm-form { margin:12px; padding:20px; }
+}
+</style>
+
+<div class="farm-form">
+
+    <h2>🌱 <span data-i18n="farm_title">Add My Farm</span></h2>
+
+    <p class="intro" data-i18n="farm_intro">
+        Tell us a little about your farm so we can help you manage your crops.
+    </p>
+
+    <form method="POST"
+          action="{{ url_for('fields.add_field') }}"
+          id="farm-form">
+
+        <div class="form-group">
+            <label for="name">
+                <span data-i18n="farm_name_question">What is your farm's name?</span>
+                <span class="required">*</span>
+            </label>
+            <input type="text" id="name" name="name"
+                   value="{{ name if name else '' }}"
+                   data-i18n-placeholder="farm_name_placeholder"
+                   placeholder="Example: My Rice Farm" required>
+        </div>
+
+        <div class="location-box">
+
+            <h3 data-i18n="farm_location">📍 Where is your farm?</h3>
+
+            <div class="form-group">
+                <label for="country" data-i18n="country">Country</label>
+                <select id="country" name="country" required>
+                    <option value="India" selected>India</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="state">
+                    <span data-i18n="state">State / Union Territory</span>
+                    <span class="required">*</span>
+                </label>
+                <select id="state" name="state" required>
+                    <option value="" data-i18n="select_state">Choose your state</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="district_search">
+                    <span data-i18n="search_district">Search your district</span>
+                    <span class="required">*</span>
+                </label>
+                <input type="text" id="district_search"
+                       data-i18n-placeholder="district_placeholder"
+                       placeholder="Type the district name"
+                       autocomplete="off" disabled>
+                <select id="district" required disabled>
+                    <option value="" data-i18n="select_district">Choose your district</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="taluk_search">
+                    <span data-i18n="search_taluk">Search your taluk / tehsil / mandal</span>
+                    <span class="required">*</span>
+                </label>
+                <input type="text" id="taluk_search"
+                       data-i18n-placeholder="taluk_placeholder"
+                       placeholder="Choose a district first"
+                       autocomplete="off" disabled>
+                <select id="taluk" required disabled>
+                    <option value="" data-i18n="select_taluk">Choose your taluk</option>
+                </select>
+            </div>
+
+            <p id="location-status" class="status" role="status" aria-live="polite"
+               data-i18n="choose_state_message">
+                Choose your state to begin.
+            </p>
+
+        </div>
+
+        <input type="hidden" id="location" name="location">
+
+        <div class="form-group">
+            <label for="area">
+                <span data-i18n="farm_area_question">How big is your farm? (acres)</span>
+                <span class="required">*</span>
+            </label>
+            <input type="number" id="area" name="area"
+                   value="{{ area if area else '1.0' }}"
+                   step="0.01" min="0.01"
+                   data-i18n-placeholder="area_placeholder"
+                   placeholder="Example: 2" required>
+            <small class="hint" data-i18n="area_hint">
+                Enter the size of your farm in acres.
+            </small>
+        </div>
+
+        <div class="form-group">
+            <label for="crop_search">
+                <span data-i18n="crop_question">Which crop are you growing?</span>
+                <span class="required">*</span>
+            </label>
+
+            <input type="text" id="crop_search" list="crop_list"
+                   data-i18n-placeholder="crop_placeholder"
+                   placeholder="Search or type a crop name..."
+                   autocomplete="off" required>
+
+            <datalist id="crop_list"></datalist>
+
+            <input type="hidden" id="crop_type" name="crop_type"
+                   value="{{ crop_type if crop_type else '' }}">
+
+            <small class="hint" data-i18n="crop_hint">
+                Search for a crop or enter its name manually.
+            </small>
+        </div>
+
+        <div class="form-buttons">
+            <button type="submit" class="save-button" data-i18n="save_farm">
+                Save My Farm
+            </button>
+            <a href="{{ url_for('dashboard.home') }}"
+               class="cancel-button" data-i18n="cancel">Cancel</a>
+        </div>
+
+    </form>
+</div>
+
+<script>
+(() => {
+    "use strict";
+
+    const language = {{ current_language | default('en') | tojson }};
+
+    const words = {
+        en: {
+            farm_title:"Add My Farm",
+            farm_intro:"Tell us a little about your farm so we can help you manage your crops.",
+            farm_name_question:"What is your farm's name?",
+            farm_name_placeholder:"Example: My Rice Farm",
+            farm_location:"📍 Where is your farm?",
+            country:"Country",
+            state:"State / Union Territory",
+            select_state:"Choose your state",
+            search_district:"Search your district",
+            district_placeholder:"Type the district name",
+            select_district:"Choose your district",
+            search_taluk:"Search your taluk / tehsil / mandal",
+            taluk_placeholder:"Choose a district first",
+            select_taluk:"Choose your taluk",
+            choose_state_message:"Choose your state to begin.",
+            farm_area_question:"How big is your farm? (acres)",
+            area_placeholder:"Example: 2",
+            area_hint:"Enter the size of your farm in acres.",
+            crop_question:"Which crop are you growing?",
+            crop_placeholder:"Search or type a crop name...",
+            crop_hint:"Search for a crop or enter its name manually.",
+            save_farm:"Save My Farm", cancel:"Cancel",
+            loading_districts:"Loading districts...",
+            loading_taluks:"Loading taluks...",
+            choose_state:"Choose your state first.",
+            choose_district:"Choose your district first.",
+            no_results:"No matching results",
+            unavailable:"Location data unavailable. Check your internet connection.",
+            choose_district_message:"Type your district name, then select it from the list.",
+            choose_taluk_message:"Type your taluk name, then select it from the list.",
+            choose_location:"Please select a state, district, and taluk from the lists.",
+            country_india:"India"
+        },
+        hi: {
+            farm_title:"मेरा खेत जोड़ें",
+            farm_intro:"अपनी फसलों का प्रबंधन करने में हमारी मदद के लिए अपने खेत के बारे में जानकारी दें।",
+            farm_name_question:"आपके खेत का नाम क्या है?",
+            farm_name_placeholder:"उदाहरण: मेरा धान का खेत",
+            farm_location:"📍 आपका खेत कहाँ है?",
+            country:"देश",
+            state:"राज्य / केंद्र शासित प्रदेश",
+            select_state:"अपना राज्य चुनें",
+            search_district:"अपना जिला खोजें",
+            district_placeholder:"जिले का नाम लिखें",
+            select_district:"अपना जिला चुनें",
+            search_taluk:"अपना तालुक / तहसील खोजें",
+            taluk_placeholder:"पहले जिला चुनें",
+            select_taluk:"अपना तालुक चुनें",
+            choose_state_message:"शुरू करने के लिए अपना राज्य चुनें।",
+            farm_area_question:"आपके खेत का क्षेत्रफल कितना है? (एकड़)",
+            area_placeholder:"उदाहरण: 2",
+            area_hint:"अपने खेत का क्षेत्रफल एकड़ में दर्ज करें।",
+            crop_question:"आप कौन-सी फसल उगा रहे हैं?",
+            crop_placeholder:"फसल खोजें या उसका नाम लिखें...",
+            crop_hint:"फसल खोजें या उसका नाम स्वयं लिखें।",
+            save_farm:"मेरा खेत सहेजें", cancel:"रद्द करें",
+            loading_districts:"जिले लोड हो रहे हैं...",
+            loading_taluks:"तालुक लोड हो रहे हैं...",
+            choose_state:"पहले अपना राज्य चुनें।",
+            choose_district:"पहले अपना जिला चुनें।",
+            no_results:"कोई परिणाम नहीं मिला",
+            unavailable:"स्थान की जानकारी उपलब्ध नहीं है। इंटरनेट कनेक्शन जाँचें।",
+            choose_district_message:"जिले का नाम लिखें और सूची से चुनें।",
+            choose_taluk_message:"तालुक का नाम लिखें और सूची से चुनें।",
+            choose_location:"सूची से राज्य, जिला और तालुक चुनें।",
+            country_india:"भारत"
+        },
+        kn: {
+            farm_title:"ನನ್ನ ಹೊಲವನ್ನು ಸೇರಿಸಿ",
+            farm_intro:"ನಿಮ್ಮ ಬೆಳೆಗಳನ್ನು ನಿರ್ವಹಿಸಲು ಸಹಾಯವಾಗುವಂತೆ ನಿಮ್ಮ ಹೊಲದ ಬಗ್ಗೆ ಮಾಹಿತಿ ನೀಡಿ.",
+            farm_name_question:"ನಿಮ್ಮ ಹೊಲದ ಹೆಸರೇನು?",
+            farm_name_placeholder:"ಉದಾಹರಣೆ: ನನ್ನ ಭತ್ತದ ಹೊಲ",
+            farm_location:"📍 ನಿಮ್ಮ ಹೊಲ ಎಲ್ಲಿದೆ?",
+            country:"ದೇಶ",
+            state:"ರಾಜ್ಯ / ಕೇಂದ್ರಾಡಳಿತ ಪ್ರದೇಶ",
+            select_state:"ನಿಮ್ಮ ರಾಜ್ಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+            search_district:"ನಿಮ್ಮ ಜಿಲ್ಲೆಯನ್ನು ಹುಡುಕಿ",
+            district_placeholder:"ಜಿಲ್ಲೆಯ ಹೆಸರನ್ನು ನಮೂದಿಸಿ",
+            select_district:"ನಿಮ್ಮ ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+            search_taluk:"ನಿಮ್ಮ ತಾಲೂಕನ್ನು ಹುಡುಕಿ",
+            taluk_placeholder:"ಮೊದಲು ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+            select_taluk:"ನಿಮ್ಮ ತಾಲೂಕನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+            choose_state_message:"ಪ್ರಾರಂಭಿಸಲು ನಿಮ್ಮ ರಾಜ್ಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+            farm_area_question:"ನಿಮ್ಮ ಹೊಲದ ವಿಸ್ತೀರ್ಣ ಎಷ್ಟು? (ಎಕರೆ)",
+            area_placeholder:"ಉದಾಹರಣೆ: 2",
+            area_hint:"ನಿಮ್ಮ ಹೊಲದ ವಿಸ್ತೀರ್ಣವನ್ನು ಎಕರೆಗಳಲ್ಲಿ ನಮೂದಿಸಿ.",
+            crop_question:"ನೀವು ಯಾವ ಬೆಳೆಯನ್ನು ಬೆಳೆಯುತ್ತಿದ್ದೀರಿ?",
+            crop_placeholder:"ಬೆಳೆಯನ್ನು ಹುಡುಕಿ ಅಥವಾ ಹೆಸರನ್ನು ನಮೂದಿಸಿ...",
+            crop_hint:"ಬೆಳೆಯನ್ನು ಹುಡುಕಿ ಅಥವಾ ಅದರ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.",
+            save_farm:"ನನ್ನ ಹೊಲವನ್ನು ಉಳಿಸಿ", cancel:"ರದ್ದುಮಾಡಿ",
+            loading_districts:"ಜಿಲ್ಲೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...",
+            loading_taluks:"ತಾಲೂಕುಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...",
+            choose_state:"ಮೊದಲು ನಿಮ್ಮ ರಾಜ್ಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+            choose_district:"ಮೊದಲು ನಿಮ್ಮ ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+            no_results:"ಯಾವುದೇ ಹೊಂದಾಣಿಕೆಯ ಫಲಿತಾಂಶಗಳಿಲ್ಲ",
+            unavailable:"ಸ್ಥಳದ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ.",
+            choose_district_message:"ಜಿಲ್ಲೆಯ ಹೆಸರನ್ನು ನಮೂದಿಸಿ ಮತ್ತು ಪಟ್ಟಿಯಿಂದ ಆಯ್ಕೆಮಾಡಿ.",
+            choose_taluk_message:"ತಾಲೂಕಿನ ಹೆಸರನ್ನು ನಮೂದಿಸಿ ಮತ್ತು ಪಟ್ಟಿಯಿಂದ ಆಯ್ಕೆಮಾಡಿ.",
+            choose_location:"ಪಟ್ಟಿಯಿಂದ ರಾಜ್ಯ, ಜಿಲ್ಲೆ ಮತ್ತು ತಾಲೂಕನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+            country_india:"ಭಾರತ"
+        },
+        te: {
+            farm_title:"నా పొలాన్ని జోడించండి",
+            farm_intro:"మీ పంటలను నిర్వహించడంలో సహాయపడటానికి మీ పొలం గురించి వివరాలు ఇవ్వండి.",
+            farm_name_question:"మీ పొలం పేరు ఏమిటి?",
+            farm_name_placeholder:"ఉదాహరణ: నా వరి పొలం",
+            farm_location:"📍 మీ పొలం ఎక్కడ ఉంది?",
+            country:"దేశం",
+            state:"రాష్ట్రం / కేంద్రపాలిత ప్రాంతం",
+            select_state:"మీ రాష్ట్రాన్ని ఎంచుకోండి",
+            search_district:"మీ జిల్లాను వెతకండి",
+            district_placeholder:"జిల్లా పేరును టైప్ చేయండి",
+            select_district:"మీ జిల్లాను ఎంచుకోండి",
+            search_taluk:"మీ తాలూకా / మండలాన్ని వెతకండి",
+            taluk_placeholder:"ముందుగా జిల్లాను ఎంచుకోండి",
+            select_taluk:"మీ తాలూకాను ఎంచుకోండి",
+            choose_state_message:"ప్రారంభించడానికి మీ రాష్ట్రాన్ని ఎంచుకోండి.",
+            farm_area_question:"మీ పొలం విస్తీర్ణం ఎంత? (ఎకరాలు)",
+            area_placeholder:"ఉదాహరణ: 2",
+            area_hint:"మీ పొలం విస్తీర్ణాన్ని ఎకరాల్లో నమోదు చేయండి.",
+            crop_question:"మీరు ఏ పంటను పండిస్తున్నారు?",
+            crop_placeholder:"పంట పేరును వెతకండి లేదా టైప్ చేయండి...",
+            crop_hint:"పంటను వెతకండి లేదా దాని పేరును నమోదు చేయండి.",
+            save_farm:"నా పొలాన్ని సేవ్ చేయండి", cancel:"రద్దు చేయండి",
+            loading_districts:"జిల్లాలు లోడ్ అవుతున్నాయి...",
+            loading_taluks:"తాలూకాలు లోడ్ అవుతున్నాయి...",
+            choose_state:"ముందుగా మీ రాష్ట్రాన్ని ఎంచుకోండి.",
+            choose_district:"ముందుగా మీ జిల్లాను ఎంచుకోండి.",
+            no_results:"సరిపోలే ఫలితాలు లేవు",
+            unavailable:"ప్రాంత సమాచారం అందుబాటులో లేదు. ఇంటర్నెట్ కనెక్షన్‌ను తనిఖీ చేయండి.",
+            choose_district_message:"జిల్లా పేరును టైప్ చేసి జాబితా నుండి ఎంచుకోండి.",
+            choose_taluk_message:"తాలూకా పేరును టైప్ చేసి జాబితా నుండి ఎంచుకోండి.",
+            choose_location:"జాబితా నుండి రాష్ట్రం, జిల్లా, తాలూకాను ఎంచుకోండి.",
+            country_india:"భారతదేశం"
+        }
+    };
+
+    const tr = words[language] || words.en;
+
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (tr[key]) el.textContent = tr[key];
+    });
+
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        const key = el.dataset.i18nPlaceholder;
+        if (tr[key]) el.placeholder = tr[key];
+    });
+
+    const countryOption = document.querySelector("#country option");
+    if (countryOption) countryOption.textContent = tr.country_india;
+
+    const form = document.getElementById("farm-form");
+    const cropSearch = document.getElementById("crop_search");
+    const cropList = document.getElementById("crop_list");
+    const cropType = document.getElementById("crop_type");
+
+    const crops = [
+        "Rice","Wheat","Maize","Corn","Barley","Oats","Rye","Sorghum",
+        "Millet","Pearl Millet","Finger Millet","Foxtail Millet","Proso Millet",
+        "Buckwheat","Quinoa","Amaranth","Tomato","Potato","Sweet Potato",
+        "Cassava","Yam","Onion","Garlic","Carrot","Radish","Turnip","Beetroot",
+        "Cabbage","Cauliflower","Broccoli","Spinach","Lettuce","Okra","Eggplant",
+        "Brinjal","Chilli","Bell Pepper","Capsicum","Cucumber","Pumpkin","Squash",
+        "Zucchini","Bottle Gourd","Bitter Gourd","Ridge Gourd","Snake Gourd",
+        "Pointed Gourd","Bengal Gram","Chickpea","Pigeon Pea","Red Gram",
+        "Black Gram","Green Gram","Lentil","Pea","Cowpea","Kidney Bean",
+        "Soybean","Groundnut","Peanut","Sesame","Mustard","Sunflower","Linseed",
+        "Safflower","Castor","Rapeseed","Canola","Sugarcane","Cotton","Jute",
+        "Tea","Coffee","Cocoa","Rubber","Coconut","Arecanut","Banana","Mango",
+        "Orange","Lemon","Grapes","Watermelon","Muskmelon","Papaya","Pineapple",
+        "Guava","Pomegranate","Pear","Peach","Plum","Strawberry","Kiwi","Avocado",
+        "Jackfruit","Lychee","Dragon Fruit","Custard Apple","Sapota","Amla",
+        "Jamun","Tamarind","Cashew","Almond","Walnut","Turmeric","Ginger",
+        "Black Pepper","Cardamom","Clove","Cinnamon","Cumin","Coriander",
+        "Fennel","Fenugreek","Dill","Vanilla","Alfalfa","Clover","Lucerne",
+        "Bamboo","Eucalyptus","Teak","Sandalwood","Neem","Moringa","Rose",
+        "Jasmine","Marigold","Chrysanthemum","Hibiscus","Lavender","Tulip",
+        "Orchid","Lily","Gerbera","Carnation","Mint","Basil","Parsley","Thyme",
+        "Rosemary","Oregano","Colocasia","Taro","Drumstick","Cluster Beans",
+        "French Beans","Kodo Millet","Barnyard Millet","Little Millet","Other"
+    ];
+
+    [...new Set(crops)].sort((a,b)=>a.localeCompare(b)).forEach(crop => {
+        const option = document.createElement("option");
+        option.value = crop;
+        cropList.appendChild(option);
+    });
+
+    if (cropType.value) cropSearch.value = cropType.value;
+
+    cropSearch.addEventListener("input", () => {
+        cropType.value = cropSearch.value.trim();
+    });
+
+    form.addEventListener("submit", event => {
+        const value = cropSearch.value.trim();
+        if (!value) {
+            event.preventDefault();
+            cropSearch.focus();
+            return;
+        }
+        cropType.value = value;
+    });
+
+    /* Location dropdowns */
+    const API = "https://lgd-json-api.vercel.app/api";
+    const stateSelect = document.getElementById("state");
+    const districtSearch = document.getElementById("district_search");
+    const districtSelect = document.getElementById("district");
+    const talukSearch = document.getElementById("taluk_search");
+    const talukSelect = document.getElementById("taluk");
+    const locationInput = document.getElementById("location");
+    const status = document.getElementById("location-status");
+
+    let districts = [];
+    let taluks = [];
+    let selectedDistrict = null;
+    let selectedTaluk = null;
+
+    const states = [
+        "Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh",
+        "Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka",
+        "Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram",
+        "Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu",
+        "Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal",
+        "Andaman and Nicobar Islands","Chandigarh",
+        "Dadra and Nagar Haveli and Daman and Diu","Delhi",
+        "Jammu and Kashmir","Ladakh","Lakshadweep","Puducherry"
+    ];
+
+    function message(text) {
+        status.textContent = text;
+    }
+
+    function fillSelect(select, items, placeholder) {
+        select.replaceChildren();
+        const first = document.createElement("option");
+        first.value = "";
+        first.textContent = placeholder;
+        select.appendChild(first);
+
+        items.forEach(item => {
+            const option = document.createElement("option");
+            option.value = String(item.code);
+            option.textContent = item.name;
+            select.appendChild(option);
+        });
+
+        select.disabled = items.length === 0;
+    }
+
+    async function fetchData(endpoint) {
+        const response = await fetch(`${API}/${endpoint}`);
+        if (!response.ok) throw new Error("Location API error");
+
+        const result = await response.json();
+        if (!Array.isArray(result.data)) throw new Error("Unexpected location data");
+
+        return result.data.map(item => ({
+            code: item.code ?? item.id,
+            name: item.name
+        })).filter(item => item.code != null && item.name);
+    }
+
+    function normalizeName(name) {
+        return name.toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]/g,"");
+    }
+
+    async function loadStates() {
+        stateSelect.replaceChildren();
+
+        const first = document.createElement("option");
+        first.value = "";
+        first.textContent = tr.select_state;
+        stateSelect.appendChild(first);
+
+        states.forEach(name => {
+            const option = document.createElement("option");
+            option.value = `name:${name}`;
+            option.textContent = name;
+            stateSelect.appendChild(option);
+        });
+
+        message(tr.choose_state_message);
+
+        try {
+            const apiStates = await fetchData("states?limit=100");
+            const byName = new Map(apiStates.map(item => [normalizeName(item.name),item]));
+
+            Array.from(stateSelect.options).forEach(option => {
+                if (!option.value.startsWith("name:")) return;
+                const match = byName.get(normalizeName(option.textContent));
+                if (match) option.value = String(match.code);
+            });
+        } catch (error) {
+            console.error("Unable to load state codes:",error);
+            message(tr.unavailable);
+        }
+    }
+
+    async function loadDistricts(stateCode) {
+        districts = [];
+        taluks = [];
+        selectedDistrict = null;
+        selectedTaluk = null;
+        locationInput.value = "";
+        districtSearch.value = "";
+        talukSearch.value = "";
+        districtSearch.disabled = true;
+        talukSearch.disabled = true;
+
+        fillSelect(districtSelect,[],tr.loading_districts);
+        fillSelect(talukSelect,[],tr.choose_district);
+
+        if (!stateCode) {
+            fillSelect(districtSelect,[],tr.select_district);
+            message(tr.choose_state);
+            return;
+        }
+
+        if (stateCode.startsWith("name:")) {
+            fillSelect(districtSelect,[],tr.unavailable);
+            message(tr.unavailable);
+            return;
+        }
+
+        message(tr.loading_districts);
+
+        try {
+            districts = await fetchData(
+                `districts?stateCode=${encodeURIComponent(stateCode)}&limit=1000`
+            );
+            districts.sort((a,b)=>a.name.localeCompare(b.name));
+            fillSelect(districtSelect,districts,tr.select_district);
+            districtSearch.disabled = districts.length === 0;
+            message(districts.length ? tr.choose_district_message : tr.unavailable);
+        } catch (error) {
+            console.error("District loading error:",error);
+            fillSelect(districtSelect,[],tr.unavailable);
+            message(tr.unavailable);
+        }
+    }
+
+    async function loadTaluks(districtCode) {
+        taluks = [];
+        selectedTaluk = null;
+        locationInput.value = "";
+        talukSearch.value = "";
+        talukSearch.disabled = true;
+        fillSelect(talukSelect,[],tr.loading_taluks);
+
+        if (!districtCode) {
+            fillSelect(talukSelect,[],tr.choose_district);
+            message(tr.choose_district);
+            return;
+        }
+
+        message(tr.loading_taluks);
+
+        try {
+            taluks = await fetchData(
+                `subdistricts?districtCode=${encodeURIComponent(districtCode)}&limit=2000`
+            );
+            taluks.sort((a,b)=>a.name.localeCompare(b.name));
+            fillSelect(talukSelect,taluks,tr.select_taluk);
+            talukSearch.disabled = taluks.length === 0;
+            message(taluks.length ? tr.choose_taluk_message : tr.unavailable);
+        } catch (error) {
+            console.error("Taluk loading error:",error);
+            fillSelect(talukSelect,[],tr.unavailable);
+            message(tr.unavailable);
+        }
+    }
+
+    function filterOptions(items,select,query,placeholder) {
+        const search = query.trim().toLowerCase();
+        const matches = items.filter(item => item.name.toLowerCase().includes(search));
+        fillSelect(select,matches,matches.length ? placeholder : tr.no_results);
+    }
+
+    stateSelect.addEventListener("change",()=>loadDistricts(stateSelect.value));
+
+    districtSearch.addEventListener("input",()=>{
+        selectedDistrict = null;
+        selectedTaluk = null;
+        locationInput.value = "";
+        talukSearch.value = "";
+        talukSearch.disabled = true;
+        filterOptions(districts,districtSelect,districtSearch.value,tr.select_district);
+        fillSelect(talukSelect,[],tr.choose_district);
+    });
+
+    districtSelect.addEventListener("change",async()=>{
+        const code = districtSelect.value;
+        selectedDistrict = districts.find(item=>String(item.code)===code) || null;
+        districtSearch.value = selectedDistrict ? selectedDistrict.name : "";
+        selectedTaluk = null;
+        locationInput.value = "";
+        if (selectedDistrict) await loadTaluks(code);
+        else fillSelect(talukSelect,[],tr.choose_district);
+    });
+
+    talukSearch.addEventListener("input",()=>{
+        selectedTaluk = null;
+        locationInput.value = "";
+        filterOptions(taluks,talukSelect,talukSearch.value,tr.select_taluk);
+    });
+
+    talukSelect.addEventListener("change",()=>{
+        selectedTaluk = taluks.find(item=>String(item.code)===talukSelect.value) || null;
+        talukSearch.value = selectedTaluk ? selectedTaluk.name : "";
+
+        if (selectedDistrict && selectedTaluk) {
+            locationInput.value =
+                `${selectedTaluk.name}, ${selectedDistrict.name}, ` +
+                `${stateSelect.options[stateSelect.selectedIndex].text}, India`;
+        } else {
+            locationInput.value = "";
+        }
+    });
+
+    form.addEventListener("submit",event=>{
+        if (!stateSelect.value || stateSelect.value.startsWith("name:") ||
+            !selectedDistrict || !selectedTaluk) {
+            event.preventDefault();
+            message(tr.choose_location);
+            return;
+        }
+
+        locationInput.value =
+            `${selectedTaluk.name}, ${selectedDistrict.name}, ` +
+            `${stateSelect.options[stateSelect.selectedIndex].text}, India`;
+    });
+
+    loadStates();
+})();
+</script>
+
+{% endblock %}

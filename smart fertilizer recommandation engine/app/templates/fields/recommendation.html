@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="field-detail-container">
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+        <a href="{{ url_for('dashboard.field_detail', field_id=field.id) }}">← Back to {{ field.name }}</a>
+    </div>
+
+    <!-- Overview Banner -->
+    <div class="recommendation-header">
+        <div class="header-left">
+            <h2>Fertilizer Recommendation Report</h2>
+            <p class="subtitle">AI Machine Learning agronomic analysis for <strong>{{ field.name }}</strong></p>
+        </div>
+        <div class="header-right">
+            <span class="badge-crop">🌱 {{ analysis.crop_type }}</span>
+            <span class="badge-soil">🪨 {{ analysis.soil_type }} Soil</span>
+        </div>
+    </div>
+
+    <!-- Hero Card: Recommended Fertilizer -->
+    <div class="hero-recommendation-card">
+        <div class="hero-badge">AI RECOMMENDED FERTILIZER</div>
+        <div class="hero-content">
+            <div class="hero-title-group">
+                <h1 class="fertilizer-name">{{ prediction.predicted_fertilizer }}</h1>
+                {% if prediction.confidence_percent %}
+                <span class="confidence-pill">
+                    🎯 {{ prediction.confidence_percent }}% Model Confidence
+                </span>
+                {% endif %}
+            </div>
+
+            {% set finfo = prediction.fertilizer_info %}
+            <div class="fertilizer-spec-grid">
+                <div class="spec-item">
+                    <span class="spec-label">NPK Formula</span>
+                    <span class="spec-value">{{ finfo.npk_ratio }}</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Primary Nutrient</span>
+                    <span class="spec-value">{{ finfo.primary_nutrient }}</span>
+                </div>
+            </div>
+
+            <div class="advisory-block mt-3">
+                <h4>🎯 Agronomic Purpose:</h4>
+                <p>{{ finfo.best_for }}</p>
+            </div>
+
+            <div class="advisory-block mt-2">
+                <h4>💡 Application Guidelines:</h4>
+                <p>{{ finfo.application_tips }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Soil pH & Nutrient Health Section -->
+    <div class="two-column-grid mt-4">
+        <!-- Soil pH Health Card -->
+        <div class="info-card">
+            <h3>Soil pH & Soil Health</h3>
+            {% set ph_data = prediction.ph_analysis %}
+            <div class="ph-indicator-box ph-box-{{ ph_data.color }}">
+                <div class="ph-big-number">pH {{ analysis.ph|round(2) }}</div>
+                <div class="ph-status-text"><strong>Status:</strong> {{ ph_data.status }}</div>
+            </div>
+            <p class="ph-notes mt-2">{{ ph_data.notes }}</p>
+        </div>
+
+        <!-- Soil Parameters Tested -->
+        <div class="info-card">
+            <h3>Tested Soil & Climate Parameters</h3>
+            <div class="params-table-wrapper">
+                <table class="params-table">
+                    <tr>
+                        <td><strong>Nitrogen (N):</strong></td>
+                        <td>{{ analysis.nitrogen|round(1) }} kg/ha</td>
+                        <td><strong>Temperature:</strong></td>
+                        <td>{{ analysis.temperature|round(1) }} °C</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Phosphorus (P):</strong></td>
+                        <td>{{ analysis.phosphorus|round(1) }} kg/ha</td>
+                        <td><strong>Humidity:</strong></td>
+                        <td>{{ analysis.humidity|round(1) }} %</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Potassium (K):</strong></td>
+                        <td>{{ analysis.potassium|round(1) }} kg/ha</td>
+                        <td><strong>Moisture:</strong></td>
+                        <td>{{ analysis.moisture|round(1) }} %</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Probability Distribution (if available) -->
+    {% if prediction.probabilities %}
+    <div class="content-section mt-4">
+        <h3>Model Probability Distribution</h3>
+        <p class="text-muted">Relative suitability scores across all evaluated fertilizer blends:</p>
+        <div class="prob-grid mt-2">
+            {% for item in prediction.probabilities %}
+            <div class="prob-item {% if item.fertilizer == prediction.predicted_fertilizer %}prob-highlight{% endif %}">
+                <div class="prob-label">
+                    <strong>{{ item.fertilizer }}</strong>
+                    <span>{{ item.probability }}%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" style="width: {{ item.probability }}%;"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Action Buttons -->
+    <div class="bottom-actions mt-4">
+        <a href="{{ url_for('fields.enter_soil_data', field_id=field.id) }}" class="btn btn-primary">
+            🧪 Enter New Soil Test
+        </a>
+        <a href="{{ url_for('dashboard.field_detail', field_id=field.id) }}" class="btn btn-outline">
+            ← Back to Field Details
+        </a>
+        <a href="{{ url_for('dashboard.home') }}" class="btn btn-outline">
+            🌾 All Fields
+        </a>
+    </div>
+</div>
+
+{% endblock %}

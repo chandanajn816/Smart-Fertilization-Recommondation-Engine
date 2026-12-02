@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="field-detail-container">
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+        <a href="{{ url_for('dashboard.field_detail', field_id=field.id) }}">← Back to {{ field.name }}</a>
+    </div>
+
+    <div class="identify-container">
+        <!-- Header -->
+        <div class="card-header">
+            <h2>🌿 Crop & Plant Identification</h2>
+            <p class="subtitle">
+                Upload a photograph of your crop or plant (leaf, flower, or fruit) to identify it using the Pl@ntNet Botanical AI API.
+            </p>
+        </div>
+
+        <!-- Field Info Strip -->
+        <div class="field-info-strip">
+            <span><strong>Field:</strong> {{ field.name }}</span>
+            <span><strong>Location:</strong> {{ field.location if field.location else 'Not set' }}</span>
+            <span><strong>Current Field Crop:</strong> <span class="badge-crop">{{ field.crop_type }}</span></span>
+        </div>
+
+        {% if not is_configured %}
+        <div class="alert alert-warning">
+            <strong>⚠️ Pl@ntNet API Key Notice:</strong>
+            <code>PLANTNET_API_KEY</code> is not currently set in your <code>.env</code> file.
+            To connect to the live Pl@ntNet service, obtain an API key from
+            <a href="https://my.plantnet.org/" target="_blank" rel="noopener noreferrer">my.plantnet.org</a>
+            and add <code>PLANTNET_API_KEY=your_key</code> to your <code>.env</code> file.
+        </div>
+        {% endif %}
+
+        <!-- Upload Form -->
+        <div class="upload-card">
+            <form method="POST" enctype="multipart/form-data" id="plantnetForm">
+                <div class="upload-dropzone" onclick="document.getElementById('imageInput').click()">
+                    <div id="dropzoneContent">
+                        <div class="upload-icon">📷</div>
+                        <h3>Click or Tap to Upload Plant Photograph</h3>
+                        <p class="text-muted">Supports JPG, PNG, WEBP, and BMP (Max 16 MB)</p>
+                    </div>
+                    <img id="imagePreview" src="" alt="Selected Plant" style="display:none;" class="preview-img">
+                </div>
+
+                <input
+                    type="file"
+                    id="imageInput"
+                    name="image"
+                    accept="image/png, image/jpeg, image/jpg, image/webp"
+                    style="display:none;"
+                    onchange="previewSelectedImage(event)"
+                    required
+                >
+
+                <div class="form-row mt-3">
+                    <div class="form-group flex-1">
+                        <label for="organ">Plant Organ Shown in Image:</label>
+                        <select id="organ" name="organ" class="form-select">
+                            <option value="auto">Auto-detect Organ</option>
+                            <option value="leaf">Leaf</option>
+                            <option value="flower">Flower</option>
+                            <option value="fruit">Fruit</option>
+                            <option value="bark">Bark / Stem</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-buttons mt-3">
+                    <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                        🌿 Identify Plant with Pl@ntNet
+                    </button>
+                    <a href="{{ url_for('dashboard.field_detail', field_id=field.id) }}" class="btn btn-outline">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Identification Results Section -->
+        {% if identification_result and identification_result.success %}
+        <div class="result-section mt-4">
+            <div class="result-header">
+                <h3>Identification Result</h3>
+                <span class="badge-confidence">
+                    {{ identification_result.best_match.confidence_percent }}% Confidence
+                </span>
+            </div>
+
+            <div class="best-match-card">
+                <div class="match-info">
+                    <h4>{{ identification_result.best_match.common_name }}</h4>
+                    <p class="scientific-title">
+                        <em>{{ identification_result.best_match.full_scientific_name or identification_result.best_match.scientific_name }}</em>
+                    </p>
+                    <div class="taxa-details">
+                        <span><strong>Family:</strong> {{ identification_result.best_match.family or 'Unknown' }}</span>
+                        <span><strong>Genus:</strong> {{ identification_result.best_match.genus or 'Unknown' }}</span>
+                        {% if identification_result.best_match.all_common_names %}
+                        <span><strong>Other Names:</strong> {{ identification_result.best_match.all_common_names|join(', ') }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="match-action">
+                    <form method="POST" action="{{ url_for('fields.update_crop', field_id=field.id) }}">
+                        <input
+                            type="hidden"
+                            name="crop_type"
+                            value="{{ identification_result.best_match.common_name }}"
+                        >
+                        <button type="submit" class="btn btn-success btn-lg">
+                            ✓ Use "{{ identification_result.best_match.common_name }}" as Field Crop
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            {% if identification_result.alternatives %}
+            <div class="alternatives-box mt-3">
+                <h4>Other Potential Matches:</h4>
+                <div class="alternatives-list">
+                    {% for alt in identification_result.alternatives %}
+                    <div class="alt-item">
+                        <div>
+                            <strong>{{ alt.common_name }}</strong>
+                            <span class="text-muted"><em>({{ alt.scientific_name }})</em></span>
+                        </div>
+                        <div class="alt-actions">
+                            <span class="badge-sm">{{ alt.confidence_percent }}%</span>
+                            <form method="POST" action="{{ url_for('fields.update_crop', field_id=field.id) }}" style="display:inline;">
+                                <input type="hidden" name="crop_type" value="{{ alt.common_name }}">
+                                <button type="submit" class="btn btn-xs btn-outline">Select This</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function previewSelectedImage(event) {
+    const file = event.target.files[0];
+    if (file) {
+        const preview = document.getElementById("imagePreview");
+        const dropContent = document.getElementById("dropzoneContent");
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+        dropContent.style.display = "none";
+    }
+}
+</script>
+
+{% endblock %}

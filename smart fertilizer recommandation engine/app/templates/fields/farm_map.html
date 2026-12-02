@@ -1,0 +1,225 @@
+﻿{% extends "base.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css">
+
+<style>
+    .farm-map-container { max-width: 1150px; margin: 25px auto; padding: 20px; }
+    .farm-info { background: #eef8ed; padding: 16px; border-radius: 10px; margin-bottom: 15px; line-height: 1.9; }
+    #farmMap { height: 550px; width: 100%; border-radius: 12px; border: 1px solid #ddd; z-index: 1; }
+    .farm-button { display: inline-block; padding: 10px 16px; margin: 8px 5px 8px 0; border-radius: 7px; text-decoration: none; border: none; cursor: pointer; font-size: 14px; }
+    .green-button { background: #216b35; color: white; }
+    .light-button { background: #e8f4e9; color: #216b35; }
+    .area-box { background: #f3f7ff; padding: 14px; border-radius: 8px; margin: 12px 0; font-weight: bold; }
+    .map-notice { background: #fff3cd; padding: 12px; border-radius: 8px; margin: 12px 0; }
+    .map-status { font-weight: normal; color: #234; margin-top: 6px; }
+</style>
+
+<div class="farm-map-container">
+    <h2 style="color:#216b35;">🛰️ Farm Satellite Map</h2>
+    <p>View your farm, mark its boundary, estimate its area, and open Sentinel-2 imagery for vegetation monitoring.</p>
+
+    {% if field.latitude is not none and field.longitude is not none %}
+        <div class="farm-info">
+            <strong>Farm Name:</strong> {{ field.name }}<br>
+            <strong>Location:</strong> {{ field.location }}<br>
+            <strong>Latitude:</strong> {{ field.latitude }}<br>
+            <strong>Longitude:</strong> {{ field.longitude }}
+        </div>
+
+        <div class="map-notice">
+            <strong>Instructions:</strong>
+            Use the polygon or rectangle tool on the map to draw around your farm. The estimated area will appear below.
+            The boundary is currently kept in this browser session only; it is not saved to the database.
+        </div>
+
+        <div>
+            <button type="button" class="farm-button green-button" onclick="switchToSatellite()">🛰️ Satellite View</button>
+            <button type="button" class="farm-button light-button" onclick="switchToStreet()">🗺️ Street Map</button>
+            <button type="button" class="farm-button light-button" onclick="resetFarmBoundary()">↩ Clear Boundary</button>
+            <button type="button" class="farm-button green-button" onclick="openCopernicus()">🌱 Open Sentinel-2 / NDVI</button>
+        </div>
+
+        <div id="farmMap" aria-label="Interactive farm map"></div>
+
+        <div class="area-box">
+            📐 Estimated Farm Area: <span id="areaValue">Draw your farm boundary on the map.</span>
+            <div id="mapStatus" class="map-status" role="status"></div>
+        </div>
+
+        <p style="color:#666;font-size:13px;">
+            Satellite imagery dates and resolution vary by location. Area is an estimate based on the boundary you draw.
+            NDVI is a vegetation indicator; it does not directly measure soil nitrogen, phosphorus, or potassium.
+        </p>
+    {% else %}
+        <div class="map-notice">
+            <h3>📍 Farm GPS location unavailable</h3>
+            <p>This farm does not have saved latitude and longitude coordinates. Save its coordinates before opening the map.</p>
+            <a class="farm-button green-button" href="{{ url_for('fields.add_field') }}">Add a Farm</a>
+        </div>
+    {% endif %}
+
+    <br>
+    <a href="{{ url_for('dashboard.home') }}">← Back to Dashboard</a>
+</div>
+
+{% if field.latitude is not none and field.longitude is not none %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
+
+<script>
+(() => {
+    const latitude = Number({{ field.latitude|tojson }});
+    const longitude = Number({{ field.longitude|tojson }});
+    const farmName = {{ field.name|tojson }};
+
+    const map = L.map("farmMap").setView([latitude, longitude], 17);
+
+    const streetLayer = L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            maxZoom: 19,
+            attribution: "&copy; OpenStreetMap contributors"
+        }
+    );
+
+    const satelliteLayer = L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        {
+            maxZoom: 19,
+            attribution: "Tiles &copy; Esri and its imagery providers"
+        }
+    );
+
+    satelliteLayer.addTo(map);
+    L.control.layers(
+        { "Satellite imagery": satelliteLayer, "Street map": streetLayer },
+        null,
+        { collapsed: true }
+    ).addTo(map);
+
+    L.marker([latitude, longitude])
+        .addTo(map)
+        .bindPopup(`<strong>${escapeHtml(String(farmName))}</strong><br>Saved farm coordinates`)
+        .openPopup();
+
+    const drawnItems = new L.FeatureGroup();
+    map.addLayer(drawnItems);
+
+    const drawControl = new L.Control.Draw({
+        position: "topright",
+        draw: {
+            polygon: { allowIntersection: false, showArea: true, shapeOptions: { color: "#16a34a", weight: 3 } },
+            rectangle: { shapeOptions: { color: "#16a34a", weight: 3 } },
+            polyline: false,
+            circle: false,
+            circlemarker: false,
+            marker: false
+        },
+        edit: { featureGroup: drawnItems, remove: true }
+    });
+    map.addControl(drawControl);
+
+    map.on(L.Draw.Event.CREATED, function (event) {
+        drawnItems.clearLayers();
+        const layer = event.layer;
+        drawnItems.addLayer(layer);
+        updateArea(layer);
+    });
+
+    map.on(L.Draw.Event.EDITED, function (event) {
+        event.layers.eachLayer(function (layer) { updateArea(layer); });
+    });
+
+    map.on(L.Draw.Event.DELETED, function () {
+        document.getElementById("areaValue").textContent = "Draw your farm boundary on the map.";
+        setStatus("");
+    });
+
+    function updateArea(layer) {
+        let areaM2 = 0;
+        if (layer instanceof L.Rectangle) {
+            const b = layer.getBounds();
+            areaM2 = sphericalPolygonArea([
+                b.getSouthWest(), L.latLng(b.getSouthWest().lat, b.getNorthEast().lng),
+                b.getNorthEast(), L.latLng(b.getNorthEast().lat, b.getSouthWest().lng)
+            ]);
+        } else if (layer instanceof L.Polygon) {
+            const rings = layer.getLatLngs();
+            if (rings && rings.length) areaM2 = sphericalPolygonArea(rings[0]);
+        }
+
+        if (!Number.isFinite(areaM2) || areaM2 <= 0) {
+            document.getElementById("areaValue").textContent = "Could not calculate area. Please redraw the boundary.";
+            return;
+        }
+
+        const hectares = areaM2 / 10000;
+        const acres = areaM2 / 4046.8564224;
+        document.getElementById("areaValue").textContent =
+            `${areaM2.toLocaleString(undefined, {maximumFractionDigits: 0})} m² | ` +
+            `${hectares.toLocaleString(undefined, {maximumFractionDigits: 3})} hectares | ` +
+            `${acres.toLocaleString(undefined, {maximumFractionDigits: 3})} acres`;
+        setStatus("Estimate only. Check the boundary carefully; this has not been saved to the farm record.");
+    }
+
+    // Spherical polygon-area approximation, adequate for a small farm boundary.
+    function sphericalPolygonArea(points) {
+        const earthRadius = 6378137;
+        if (!points || points.length < 3) return 0;
+        let total = 0;
+        for (let i = 0; i < points.length; i++) {
+            const current = points[i];
+            const next = points[(i + 1) % points.length];
+            const lat1 = current.lat * Math.PI / 180;
+            const lat2 = next.lat * Math.PI / 180;
+            const lon1 = current.lng * Math.PI / 180;
+            const lon2 = next.lng * Math.PI / 180;
+            total += (lon2 - lon1) * (2 + Math.sin(lat1) + Math.sin(lat2));
+        }
+        return Math.abs(total * earthRadius * earthRadius / 2);
+    }
+
+    function escapeHtml(value) {
+        return value.replace(/[&<>"']/g, function (char) {
+            return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char];
+        });
+    }
+
+    function setStatus(message) {
+        document.getElementById("mapStatus").textContent = message;
+    }
+
+    window.switchToSatellite = function () {
+        if (map.hasLayer(streetLayer)) map.removeLayer(streetLayer);
+        satelliteLayer.addTo(map);
+        setStatus("Satellite basemap selected. Image age and detail depend on the imagery provider.");
+    };
+
+    window.switchToStreet = function () {
+        if (map.hasLayer(satelliteLayer)) map.removeLayer(satelliteLayer);
+        streetLayer.addTo(map);
+        setStatus("Street map selected.");
+    };
+
+    window.resetFarmBoundary = function () {
+        drawnItems.clearLayers();
+        document.getElementById("areaValue").textContent = "Draw your farm boundary on the map.";
+        setStatus("Boundary cleared. It was not saved to the database.");
+    };
+
+    // Opens the official browser centered on this farm. The user selects Sentinel-2
+    // and NDVI there; this button does not fetch NDVI data into this Flask app.
+    window.openCopernicus = function () {
+        const url = "https://browser.dataspace.copernicus.eu/?zoom=15&lat=" +
+            encodeURIComponent(latitude) + "&lng=" + encodeURIComponent(longitude);
+        window.open(url, "_blank", "noopener,noreferrer");
+    };
+
+    // Ensure Leaflet calculates the correct size after template/layout rendering.
+    setTimeout(() => map.invalidateSize(), 250);
+})();
+</script>
+{% endif %}
+{% endblock %}

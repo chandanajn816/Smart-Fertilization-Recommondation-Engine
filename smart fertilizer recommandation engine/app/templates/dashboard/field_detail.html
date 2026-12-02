@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="field-detail-container">
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+        <a href="{{ url_for('dashboard.home') }}">← Back to All Fields</a>
+    </div>
+
+    <!-- Header Card -->
+    <div class="field-header-card">
+        <div class="header-main">
+            <div>
+                <h1>{{ field.name }}</h1>
+                <p class="field-subtitle">📍 {{ field.location if field.location else 'Location not set' }} &nbsp;•&nbsp; 📏 {{ field.area }} acres</p>
+            </div>
+            <div class="current-crop-badge">
+                <span class="crop-label">Current Crop:</span>
+                <span class="crop-name">🌱 {{ field.crop_type }}</span>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <a href="{{ url_for('fields.identify_crop', field_id=field.id) }}" class="btn btn-secondary">
+                📷 Identify Crop (Pl@ntNet)
+            </a>
+            <a href="{{ url_for('fields.enter_soil_data', field_id=field.id) }}" class="btn btn-primary">
+                🧪 Enter Soil Data & Recommend Fertilizer
+            </a>
+        </div>
+    </div>
+
+    <!-- Latest Recommendation Callout (if exists) -->
+    {% if latest_soil %}
+    <div class="recommendation-callout">
+        <div class="callout-badge">LATEST RECOMMENDATION</div>
+        <div class="callout-body">
+            <div>
+                <h3>Recommended Fertilizer: <span class="highlight-fertilizer">{{ latest_soil.recommended_fertilizer }}</span></h3>
+                <p>Based on soil analysis performed on {{ latest_soil.created_at.strftime('%b %d, %Y') }} (pH: {{ latest_soil.ph }}, N: {{ latest_soil.nitrogen }}, P: {{ latest_soil.phosphorus }}, K: {{ latest_soil.potassium }})</p>
+            </div>
+            <a href="{{ url_for('fields.view_recommendation', field_id=field.id, analysis_id=latest_soil.id) }}" class="btn btn-outline">
+                View Full Advisory →
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Plant Identification History -->
+    <div class="content-section">
+        <h2>Botanical Identification History</h2>
+        {% if field.plant_identifications %}
+        <div class="history-grid">
+            {% for plant in field.plant_identifications %}
+            <div class="history-card">
+                <div class="plant-header">
+                    <h4>{{ plant.common_names or plant.scientific_name }}</h4>
+                    {% if plant.confidence %}
+                    <span class="badge-confidence">{{ (plant.confidence * 100)|round(1) }}% Match</span>
+                    {% endif %}
+                </div>
+                <p class="scientific-name"><em>{{ plant.scientific_name }}</em></p>
+                <p class="history-meta">Identified on {{ plant.created_at.strftime('%b %d, %Y at %H:%M') }}</p>
+                {% if field.crop_type != plant.common_names %}
+                <form method="POST" action="{{ url_for('fields.update_crop', field_id=field.id) }}" class="mt-2">
+                    <input type="hidden" name="crop_type" value="{{ plant.common_names.split(',')[0] if plant.common_names else plant.scientific_name }}">
+                    <button type="submit" class="btn btn-xs btn-outline">Set as Field Crop</button>
+                </form>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="sub-empty-state">
+            <p>No botanical identifications recorded yet. You can photograph or upload a plant image to identify crops using Pl@ntNet AI.</p>
+            <a href="{{ url_for('fields.identify_crop', field_id=field.id) }}" class="btn btn-sm btn-secondary">Upload Crop Photo</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Soil & Fertilizer Recommendation History -->
+    <div class="content-section">
+        <h2>Soil Analysis & Prediction History</h2>
+        {% if field.soil_analyses %}
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Crop</th>
+                        <th>Soil Type</th>
+                        <th>N-P-K (kg/ha)</th>
+                        <th>pH</th>
+                        <th>Temp / Humid / Moisture</th>
+                        <th>Recommended Fertilizer</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for soil in field.soil_analyses %}
+                    <tr>
+                        <td>{{ soil.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td><strong>{{ soil.crop_type }}</strong></td>
+                        <td>{{ soil.soil_type }}</td>
+                        <td>{{ soil.nitrogen|round(1) }} - {{ soil.phosphorus|round(1) }} - {{ soil.potassium|round(1) }}</td>
+                        <td><span class="badge-ph ph-{{ 'good' if 5.5 <= soil.ph <= 7.5 else 'alert' }}">{{ soil.ph|round(2) }}</span></td>
+                        <td>{{ soil.temperature|round(1) }}°C / {{ soil.humidity|round(1) }}% / {{ soil.moisture|round(1) }}%</td>
+                        <td><span class="badge-fertilizer">{{ soil.recommended_fertilizer }}</span></td>
+                        <td>
+                            <a href="{{ url_for('fields.view_recommendation', field_id=field.id, analysis_id=soil.id) }}" class="btn btn-xs btn-outline">
+                                View Details
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="sub-empty-state">
+            <p>No soil data recorded yet for this field.</p>
+            <a href="{{ url_for('fields.enter_soil_data', field_id=field.id) }}" class="btn btn-sm btn-primary">Enter Soil Data Now</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

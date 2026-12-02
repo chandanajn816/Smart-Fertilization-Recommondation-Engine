@@ -1,0 +1,198 @@
+```html
+<!DOCTYPE html>
+<html lang="{{ current_language | default('en') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ t.get('site_title', 'Smart Fertilizer Recommendation Engine') }}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .language-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: 12px;
+        }
+
+        .language-selector label {
+            font-size: 14px;
+            font-weight: 600;
+            color: inherit;
+        }
+
+        .language-selector select {
+            padding: 8px 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background-color: white;
+            color: #222;
+            font-size: 14px;
+            cursor: pointer;
+            max-width: 160px;
+        }
+
+        .language-selector select:focus {
+            outline: 2px solid #39834b;
+            outline-offset: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .language-selector select option {
+            padding: 8px;
+        }
+
+        @media (max-width: 700px) {
+            .main-nav {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            .nav-links {
+                width: 100%;
+                gap: 10px;
+            }
+
+            .language-selector {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="main-nav">
+
+        <div class="nav-brand">
+            <a href="{{ url_for('dashboard.home') if current_user.is_authenticated else url_for('auth.login') }}">
+                🌱 {{ t.get('site_title', 'Smart Fertilizer Recommendation Engine') }}
+            </a>
+        </div>
+
+        <div class="nav-links">
+
+            {% if current_user.is_authenticated %}
+
+                <a href="{{ url_for('dashboard.home') }}">
+                    {{ t.get('dashboard', 'Dashboard') }}
+                </a>
+
+                <a href="{{ url_for('fields.add_field') }}">
+                    + {{ t.get('add_field', 'Add Field') }}
+                </a>
+
+                <span class="user-greeting">
+                    👤 {{ t.get('welcome', 'Welcome') }},
+                    {{ current_user.name }}
+                </span>
+
+                <a href="{{ url_for('auth.logout') }}" class="nav-logout">
+                    {{ t.get('logout', 'Logout') }}
+                </a>
+
+            {% else %}
+
+                <a href="{{ url_for('auth.login') }}">
+                    {{ t.get('login', 'Login') }}
+                </a>
+
+                <a href="{{ url_for('auth.signup') }}">
+                    {{ t.get('signup', 'Sign Up') }}
+                </a>
+
+            {% endif %}
+
+            <!-- Language Selector -->
+            <div class="language-selector">
+
+                <label for="languageSelect">
+                    🌐 {{ t.get('language', 'Language') }}
+                </label>
+
+                <select
+                    id="languageSelect"
+                    aria-label="Choose website language"
+                    onchange="changeLanguage(this.value)"
+                >
+
+                    {% for code, name in supported_languages.items() %}
+
+                        <option
+                            value="{{ code }}"
+                            {% if current_language == code %}selected{% endif %}
+                        >
+                            {{ name }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container">
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% if messages %}
+
+                <div class="flash-container">
+
+                    {% for category, message in messages %}
+
+                        <div class="flash flash-{{ category }}">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+        {% endwith %}
+
+        <!-- Page Content -->
+        {% block content %}{% endblock %}
+
+    </main>
+
+    <!-- Language Switching Script -->
+    <script>
+        function changeLanguage(lang) {
+
+            const supportedLanguages = ["en", "hi", "kn", "te"];
+
+            if (!supportedLanguages.includes(lang)) {
+                return;
+            }
+
+            const languageUrlTemplate =
+                {{ url_for('set_language', lang='__LANG__') | tojson }};
+
+            window.location.href = languageUrlTemplate.replace(
+                "__LANG__",
+                encodeURIComponent(lang)
+            );
+        }
+    </script>
+
+</body>
+</html>
+```
