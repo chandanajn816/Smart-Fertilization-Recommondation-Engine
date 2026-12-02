@@ -473,82 +473,89 @@ def prepare_30k_dataset(force_rebuild=False):
             files = [fn for fn in os.listdir(cdir) if fn.lower().endswith(".jpg")]
             class_counts[cname] = len(files)
 
-    # 1. Fruits-360 (~15,000+ images across 38 produce/nut classes)
-    _extract_parquet_images(
-        "PedroSampaio/fruits-360",
-        [
-            "data/train-00000-of-00001-086dc013443c484c.parquet",
-            "data/test-00000-of-00001-0d294abe3826b2e6.parquet",
-        ],
-        lambda lbl: FRUITS360_MAP.get(lbl),
-        seen_hashes,
-        class_counts,
-        per_class_cap=450,
-        source_counts=source_counts,
-    )
+    existing_total = sum(class_counts.values())
+    if existing_total < TARGET_TOTAL_IMAGES or force_rebuild:
+        # 1. Fruits-360 (~15,000+ images across 38 produce/nut classes)
+        _extract_parquet_images(
+            "PedroSampaio/fruits-360",
+            [
+                "data/train-00000-of-00001-086dc013443c484c.parquet",
+                "data/test-00000-of-00001-0d294abe3826b2e6.parquet",
+            ],
+            lambda lbl: FRUITS360_MAP.get(lbl),
+            seen_hashes,
+            class_counts,
+            per_class_cap=450,
+            source_counts=source_counts,
+        )
 
-    # 2. PlantVillage (~9,000+ crop/fruit leaf images)
-    def _pv_map(lbl):
-        for pref, cname in PLANTVILLAGE_PREFIX_MAP.items():
-            if lbl.startswith(pref):
-                return cname
-        return None
+        # 2. PlantVillage (~9,000+ crop/fruit leaf images)
+        def _pv_map(lbl):
+            for pref, cname in PLANTVILLAGE_PREFIX_MAP.items():
+                if lbl.startswith(pref):
+                    return cname
+            return None
 
-    _extract_parquet_images(
-        "BrandonFors/Plant-Diseases-PlantVillage-Dataset",
-        [
-            "data/train-00000-of-00002.parquet",
-            "data/train-00001-of-00002.parquet",
-            "data/test-00000-of-00001.parquet",
-        ],
-        _pv_map,
-        seen_hashes,
-        class_counts,
-        per_class_cap=500,
-        source_counts=source_counts,
-    )
+        _extract_parquet_images(
+            "BrandonFors/Plant-Diseases-PlantVillage-Dataset",
+            [
+                "data/train-00000-of-00002.parquet",
+                "data/train-00001-of-00002.parquet",
+                "data/test-00000-of-00001.parquet",
+            ],
+            _pv_map,
+            seen_hashes,
+            class_counts,
+            per_class_cap=500,
+            source_counts=source_counts,
+        )
 
-    # 3. Rice, Cotton, Wheat parquets
-    _extract_parquet_images(
-        "Project-AgML/rice_leaf_disease_classification_india",
-        ["data/train-00000-of-00001.parquet"],
-        lambda _lbl: "Rice",
-        seen_hashes,
-        class_counts,
-        per_class_cap=900,
-        source_counts=source_counts,
-    )
-    _extract_parquet_images(
-        "Project-AgML/cotton_leaf_disease_classification",
-        ["raw/train-00000-of-00001.parquet"],
-        lambda _lbl: "Cotton",
-        seen_hashes,
-        class_counts,
-        per_class_cap=900,
-        source_counts=source_counts,
-    )
-    _extract_wheat_parquet(seen_hashes, class_counts, source_counts)
+        # 3. Rice, Cotton, Wheat parquets
+        _extract_parquet_images(
+            "Project-AgML/rice_leaf_disease_classification_india",
+            ["data/train-00000-of-00001.parquet"],
+            lambda _lbl: "Rice",
+            seen_hashes,
+            class_counts,
+            per_class_cap=900,
+            source_counts=source_counts,
+        )
+        _extract_parquet_images(
+            "Project-AgML/cotton_leaf_disease_classification",
+            ["raw/train-00000-of-00001.parquet"],
+            lambda _lbl: "Cotton",
+            seen_hashes,
+            class_counts,
+            per_class_cap=900,
+            source_counts=source_counts,
+        )
+        _extract_wheat_parquet(seen_hashes, class_counts, source_counts)
 
-    # 4. Natural produce & Indian crops
-    _import_legacy_and_natural_produce(seen_hashes, class_counts, source_counts)
+        # 4. Natural produce & Indian crops
+        _import_legacy_and_natural_produce(seen_hashes, class_counts, source_counts)
+    else:
+        print(f"Found {existing_total} existing images in {DATASET_DIR}; checking Almond & Cashew classes...", flush=True)
+        source_counts["Cached Local Parquet & Crop Extract"] = existing_total
 
     # 5. Wikimedia Commons real Almond & Cashew images
-    _download_wikimedia_nut_class(
-        "Almond",
-        ["Almonds", "Almond nuts", "Prunus dulcis", "Shelled almonds"],
-        target_count=220,
-        seen_hashes=seen_hashes,
-        class_counts=class_counts,
-        source_counts=source_counts,
-    )
-    _download_wikimedia_nut_class(
-        "Cashew",
-        ["Cashew nuts", "Anacardium occidentale", "Cashew kernels"],
-        target_count=180,
-        seen_hashes=seen_hashes,
-        class_counts=class_counts,
-        source_counts=source_counts,
-    )
+    if class_counts.get("Almond", 0) < 150 or force_rebuild:
+        _download_wikimedia_nut_class(
+            "Almond",
+            ["Almonds", "Almond nuts", "Prunus dulcis", "Shelled almonds"],
+            target_count=220,
+            seen_hashes=seen_hashes,
+            class_counts=class_counts,
+            source_counts=source_counts,
+        )
+    if class_counts.get("Cashew", 0) < 120 or force_rebuild:
+        _download_wikimedia_nut_class(
+            "Cashew",
+            ["Cashew nuts", "Anacardium occidentale", "Cashew kernels"],
+            target_count=180,
+            seen_hashes=seen_hashes,
+            class_counts=class_counts,
+            source_counts=source_counts,
+        )
 
     final_counts = {}
     for cname in sorted(CLASS_METADATA.keys()):
