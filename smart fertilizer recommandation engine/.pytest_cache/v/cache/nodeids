@@ -1,0 +1,18 @@
+[
+  "tests/test_app.py::test_app_startup",
+  "tests/test_app.py::test_complete_end_to_end_flow",
+  "tests/test_app.py::test_create_field_validation",
+  "tests/test_app.py::test_field_isolation_between_users",
+  "tests/test_app.py::test_identify_crop_route_missing_key_behavior",
+  "tests/test_app.py::test_login_and_logout",
+  "tests/test_app.py::test_login_page_renders",
+  "tests/test_app.py::test_ml_prediction_service",
+  "tests/test_app.py::test_plantnet_service_invalid_file_format",
+  "tests/test_app.py::test_plantnet_service_missing_api_key",
+  "tests/test_app.py::test_protected_routes_unauthenticated",
+  "tests/test_app.py::test_registration_duplicate_email",
+  "tests/test_app.py::test_registration_missing_fields",
+  "tests/test_app.py::test_registration_short_password",
+  "tests/test_app.py::test_registration_success",
+  "tests/test_app.py::test_soil_data_validation_ranges"
+]
